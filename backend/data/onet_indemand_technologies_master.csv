@@ -1,0 +1,158 @@
+ICT_Role,ONET_Code,Technology_Skill,Frequency_Percentage,Source,Data_Period
+AI/ML Engineer,15-1221.00,Python,65,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Amazon Web Services AWS software,34,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,PyTorch,27,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,TensorFlow,25,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Microsoft Azure software,22,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Structured query language SQL,19,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Kubernetes,18,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,C++,16,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Oracle Java,16,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Docker,15,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Apache Spark,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,R,11,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Linux,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,IBM Terraform,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Scikit-learn,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Go,9,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Git,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,GitHub,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Ansible software,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Jenkins CI,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,C,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Apache Hadoop,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,JavaScript,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Grafana Labs Grafana Cloud,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Splunk Enterprise,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,pandas,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Amazon Web Services AWS SageMaker,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Bash,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,Scala,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+AI/ML Engineer,15-1221.00,NoSQL,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Amazon Web Services AWS software,30,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Python,29,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Microsoft Azure software,26,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Kubernetes,17,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,IBM Terraform,16,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Linux,15,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Oracle Java,11,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Structured query language SQL,11,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Operating system software,11,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Docker,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Microsoft PowerShell,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Ansible software,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Bash,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Jenkins CI,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,C++,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Atlassian JIRA,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Git,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Microsoft Active Directory,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,JavaScript,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Go,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,GitHub,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Amazon Web Services AWS CloudFormation,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Firewall software,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,C,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cloud Engineer,15-1299.08,Magellan Firmware,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Firewall software,17,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Operating system software,16,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Linux,15,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Splunk Enterprise,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Microsoft Azure software,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Python,9,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Amazon Web Services AWS software,9,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Microsoft Office software,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Microsoft PowerShell,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Microsoft Excel,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,MITRE ATT&CK software,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,UNIX,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,eMASS,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Cybersecurity Analyst,15-1212.00,Microsoft PowerPoint,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Structured query language SQL,35,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Python,19,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Microsoft Power BI,19,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Tableau,19,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,SAP software,18,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Microsoft Excel,18,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,R,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Microsoft Office software,9,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Microsoft PowerPoint,9,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Amazon Web Services AWS software,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Microsoft Azure software,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,SAS,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Data Analyst,15-2051.01,Oracle Cloud software,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Operating system software,26,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Linux,25,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft Active Directory,18,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft Windows Server,14,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft Azure software,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Firewall software,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Python,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft PowerShell,11,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Amazon Web Services AWS software,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft Office software,9,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Structured query language SQL,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft Excel,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Ansible software,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Red Hat Enterprise Linux,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,UNIX,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Bash,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft SharePoint,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,ServiceNow,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+DevOps Engineer,15-1244.00,Microsoft Windows,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Atlassian JIRA,16,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,SAP software,13,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Microsoft Office software,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Microsoft Excel,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Microsoft PowerPoint,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Atlassian Confluence,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Microsoft Azure software,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Amazon Web Services AWS software,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+IT Project Manager,11-3021.00,Structured query language SQL,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Firewall software,25,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Python,20,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Border Gateway Protocol BGP,15,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Amazon Web Services AWS software,13,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Microsoft Azure software,13,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Linux,13,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Operating system software,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Ansible software,9,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Microsoft Office software,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Microsoft Excel,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Structured query language SQL,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Microsoft PowerShell,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,Oracle Java,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Network Engineer,15-1241.00,IBM Terraform,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Python,26,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Oracle Java,24,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Amazon Web Services AWS software,24,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Structured query language SQL,23,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,JavaScript,20,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Microsoft Azure software,17,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Git,13,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,C#,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,RESTful API,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,React,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Kubernetes,12,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Docker,11,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,C++,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Google Angular,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Linux,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Cascading style sheets CSS,10,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Hypertext markup language HTML,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Jenkins CI,8,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Atlassian JIRA,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Node.js,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,TypeScript,7,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,GitHub,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,C,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,NoSQL,6,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,PostgreSQL,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Spring Boot,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Apache Kafka,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,IBM Terraform,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Operating system software,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Spring Framework,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Microsoft .NET Framework,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,JavaScript Object Notation JSON,5,ONET In Demand Technologies,Jul 2024 - Jun 2025
+Software Developer,15-1252.00,Extensible markup language XML,5,ONET In Demand Technologies,Jul 2024 - Jun 2025

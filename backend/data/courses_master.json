@@ -1,0 +1,1115 @@
+{
+  "metadata": {
+    "source": "Coursera Course Dataset",
+    "kaggle_dataset": "siddharthm1698/coursera-course-dataset",
+    "skills_source": "data/role_skills.json (ONET Jul 2024 \u2013 Jun 2025)",
+    "roles_covered": [
+      "Data Analyst",
+      "Software Developer",
+      "Cybersecurity Analyst",
+      "Cloud Engineer",
+      "AI/ML Engineer",
+      "DevOps Engineer",
+      "IT Project Manager",
+      "Network Engineer"
+    ],
+    "original_rows": 891,
+    "total_skills_mapped": 83,
+    "skills_with_real_courses": 57,
+    "skills_using_fallback": 26,
+    "platform": "Coursera",
+    "matching_method": "Keyword matching on course_title using auto-generated keywords from skill names"
+  },
+  "courses": {
+    "SQL": [
+      {
+        "name": "Excel to MySQL: Analytic Techniques for Business (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "SQL for Data Science (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Davis",
+        "level": "Beginner",
+        "rating": "4.6"
+      }
+    ],
+    "Python": [
+      {
+        "name": "Python for Everybody (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Michigan",
+        "level": "Beginner",
+        "rating": "4.8"
+      },
+      {
+        "name": "Programming for Everybody (Getting Started with Python)",
+        "platform": "Coursera",
+        "provider": "University of Michigan",
+        "level": "Mixed",
+        "rating": "4.8"
+      }
+    ],
+    "Microsoft Power BI": [
+      {
+        "name": "The Power of Macroeconomics: Economic Principles in the Real World",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Mixed",
+        "rating": "4.6"
+      },
+      {
+        "name": "The Power of Microeconomics: Economic Principles in the Real World",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Mixed",
+        "rating": "4.7"
+      }
+    ],
+    "Microsoft Excel": [
+      {
+        "name": "Excel to MySQL: Analytic Techniques for Business (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Camino a la Excelencia en Gesti\u00f3n de Proyectos (Beginner)",
+        "platform": "Coursera",
+        "provider": "Pontificia Universidad Cat\u00f3lica de Chile",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Tableau": [
+      {
+        "name": "Data Visualization and Communication with Tableau",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Mixed",
+        "rating": "4.7"
+      },
+      {
+        "name": "Data Visualization with Tableau (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Davis",
+        "level": "Beginner",
+        "rating": "4.5"
+      }
+    ],
+    "Statistics": [
+      {
+        "name": "Methods and Statistics in Social Sciences (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Amsterdam",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Statistics with R (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Apache Spark": [
+      {
+        "name": "Search 'Apache Spark' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Snowflake": [
+      {
+        "name": "Search 'Snowflake' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "SAS": [
+      {
+        "name": "SAS Programmer (Beginner)",
+        "platform": "Coursera",
+        "provider": "SAS",
+        "level": "Beginner",
+        "rating": "4.8"
+      },
+      {
+        "name": "Aprendiendo a aprender: Poderosas herramientas mentales con las que podr\u00e1s dominar temas dif\u00edciles (Learning How to Learn) (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California San Diego",
+        "level": "Beginner",
+        "rating": "4.9"
+      }
+    ],
+    "R": [
+      {
+        "name": "Machine Learning",
+        "platform": "Coursera",
+        "provider": "Stanford University",
+        "level": "Mixed",
+        "rating": "4.9"
+      },
+      {
+        "name": "Python for Everybody (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Michigan",
+        "level": "Beginner",
+        "rating": "4.8"
+      }
+    ],
+    "Machine Learning basics": [
+      {
+        "name": "Machine Learning",
+        "platform": "Coursera",
+        "provider": "Stanford University",
+        "level": "Mixed",
+        "rating": "4.9"
+      },
+      {
+        "name": "Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.8"
+      }
+    ],
+    "Google Analytics": [
+      {
+        "name": "Google IT Support (Beginner)",
+        "platform": "Coursera",
+        "provider": "Google",
+        "level": "Beginner",
+        "rating": "4.8"
+      },
+      {
+        "name": "Architecting with Google Compute Engine (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "Java": [
+      {
+        "name": "Java Programming and Software Engineering Fundamentals (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Object Oriented Programming in Java (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.6"
+      }
+    ],
+    "JavaScript": [
+      {
+        "name": "Programming Foundations with JavaScript, HTML and CSS (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "HTML, CSS, and Javascript for Web Developers",
+        "platform": "Coursera",
+        "provider": "Johns Hopkins University",
+        "level": "Mixed",
+        "rating": "4.8"
+      }
+    ],
+    "Git": [
+      {
+        "name": "Digital Marketing (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Illinois at Urbana-Champaign",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Marketing in a Digital World (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Illinois at Urbana-Champaign",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "REST APIs": [
+      {
+        "name": "Astrobiology and the Search for Extraterrestrial Life",
+        "platform": "Coursera",
+        "provider": "The University of Edinburgh",
+        "level": "Mixed",
+        "rating": "4.7"
+      },
+      {
+        "name": "Developing APIs with Google Cloud's Apigee API Platform (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.6"
+      }
+    ],
+    "SQL basics": [
+      {
+        "name": "Excel to MySQL: Analytic Techniques for Business (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Web Design for Everybody: Basics of Web Development & Coding (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Michigan",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "React": [
+      {
+        "name": "Full-Stack Web Development with React (Intermediate)",
+        "platform": "Coursera",
+        "provider": "The Hong Kong University of Science and Technology",
+        "level": "Intermediate",
+        "rating": "4.7"
+      },
+      {
+        "name": "Introduction to Chemistry: Reactions and Ratios (Beginner)",
+        "platform": "Coursera",
+        "provider": "Duke University",
+        "level": "Beginner",
+        "rating": "4.8"
+      }
+    ],
+    "Node.js": [
+      {
+        "name": "Search 'Node.js' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Docker": [
+      {
+        "name": "Search 'Docker' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "CI/CD": [
+      {
+        "name": "Search 'CI/CD' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "AWS basics": [
+      {
+        "name": "Web Design for Everybody: Basics of Web Development & Coding (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Michigan",
+        "level": "Beginner",
+        "rating": "4.7"
+      },
+      {
+        "name": "Photography Basics and Beyond: From Smartphone to DSLR (Beginner)",
+        "platform": "Coursera",
+        "provider": "Michigan State University",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "TypeScript": [
+      {
+        "name": "Search 'TypeScript' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Network Security": [
+      {
+        "name": "Neural Networks and Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.9"
+      },
+      {
+        "name": "Security in Google Cloud Platform (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "Linux": [
+      {
+        "name": "Open Source Software Development, Linux and Git (Beginner)",
+        "platform": "Coursera",
+        "provider": "The Linux Foundation",
+        "level": "Beginner",
+        "rating": "4.4"
+      }
+    ],
+    "SIEM tools": [
+      {
+        "name": "Project Management & Other Tools for Career Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Tools for Data Science (Beginner)",
+        "platform": "Coursera",
+        "provider": "IBM",
+        "level": "Beginner",
+        "rating": "4.6"
+      }
+    ],
+    "Incident Response": [
+      {
+        "name": "Identifying, Monitoring, and Analyzing Risk and Incident Response and Recovery (Beginner)",
+        "platform": "Coursera",
+        "provider": "(ISC)\u00b2",
+        "level": "Beginner",
+        "rating": "4.9"
+      }
+    ],
+    "Risk Assessment": [
+      {
+        "name": "Financial Engineering and Risk Management Part I",
+        "platform": "Coursera",
+        "provider": "Columbia University",
+        "level": "Mixed",
+        "rating": "4.6"
+      },
+      {
+        "name": "Managing Project Risks and Changes",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Mixed",
+        "rating": "4.7"
+      }
+    ],
+    "Firewalls": [
+      {
+        "name": "Search 'Firewalls' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Penetration Testing": [
+      {
+        "name": "Search 'Penetration Testing' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Digital Forensics": [
+      {
+        "name": "Digital Marketing (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Illinois at Urbana-Champaign",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Marketing in a Digital World (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Illinois at Urbana-Champaign",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "SOC operations": [
+      {
+        "name": "Methods and Statistics in Social Sciences (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Amsterdam",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Social Psychology (Beginner)",
+        "platform": "Coursera",
+        "provider": "Wesleyan University",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Cloud Security": [
+      {
+        "name": "Cloud Engineering with Google Cloud (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      },
+      {
+        "name": "Developing Applications with Google Cloud Platform (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "Threat Intelligence": [
+      {
+        "name": "Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.7"
+      },
+      {
+        "name": "Data Warehousing for Business Intelligence (Advanced)",
+        "platform": "Coursera",
+        "provider": "University of Colorado System",
+        "level": "Advanced",
+        "rating": "4.5"
+      }
+    ],
+    "AWS": [
+      {
+        "name": "AWS Fundamentals (Beginner)",
+        "platform": "Coursera",
+        "provider": "Amazon Web Services",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "AWS Fundamentals: Going Cloud-Native (Beginner)",
+        "platform": "Coursera",
+        "provider": "Amazon Web Services",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Azure": [
+      {
+        "name": "Search 'Azure' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Networking basics": [
+      {
+        "name": "Networking in Google Cloud (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      },
+      {
+        "name": "Web Design for Everybody: Basics of Web Development & Coding (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Michigan",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Infrastructure as Code": [
+      {
+        "name": "Code Yourself! An Introduction to Programming (Beginner)",
+        "platform": "Coursera",
+        "provider": "The University of Edinburgh",
+        "level": "Beginner",
+        "rating": "4.7"
+      },
+      {
+        "name": "Essential Google Cloud Infrastructure: Foundation (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "Kubernetes": [
+      {
+        "name": "Getting Started with Google Kubernetes Engine (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.5"
+      },
+      {
+        "name": "Architecting with Google Kubernetes Engine \u65e5\u672c\u8a9e\u7248 (Beginner)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Beginner",
+        "rating": "4.5"
+      }
+    ],
+    "Terraform": [
+      {
+        "name": "Search 'Terraform' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Serverless": [
+      {
+        "name": "AWS Fundamentals: Building Serverless Applications (Beginner)",
+        "platform": "Coursera",
+        "provider": "Amazon Web Services",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Cost optimization": [
+      {
+        "name": "Improving Deep Neural Networks: Hyperparameter tuning, Regularization and Optimization (Beginner)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Beginner",
+        "rating": "4.9"
+      },
+      {
+        "name": "Search Engine Optimization Fundamentals",
+        "platform": "Coursera",
+        "provider": "University of California, Davis",
+        "level": "Mixed",
+        "rating": "4.7"
+      }
+    ],
+    "Multi-cloud": [
+      {
+        "name": "Search 'Multi-cloud' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Ansible": [
+      {
+        "name": "Search 'Ansible' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Machine Learning": [
+      {
+        "name": "Machine Learning",
+        "platform": "Coursera",
+        "provider": "Stanford University",
+        "level": "Mixed",
+        "rating": "4.9"
+      },
+      {
+        "name": "Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.8"
+      }
+    ],
+    "Deep Learning": [
+      {
+        "name": "Machine Learning",
+        "platform": "Coursera",
+        "provider": "Stanford University",
+        "level": "Mixed",
+        "rating": "4.9"
+      },
+      {
+        "name": "Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.8"
+      }
+    ],
+    "TensorFlow": [
+      {
+        "name": "TensorFlow in Practice (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.7"
+      },
+      {
+        "name": "Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "PyTorch": [
+      {
+        "name": "Search 'PyTorch' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "LLM fine-tuning": [
+      {
+        "name": "A Life of Happiness and Fulfillment",
+        "platform": "Coursera",
+        "provider": "Indian School of Business",
+        "level": "Mixed",
+        "rating": "4.8"
+      }
+    ],
+    "MLOps": [
+      {
+        "name": "Search 'MLOps' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Computer Vision": [
+      {
+        "name": "The Bits and Bytes of Computer Networking (Beginner)",
+        "platform": "Coursera",
+        "provider": "Google",
+        "level": "Beginner",
+        "rating": "4.7"
+      },
+      {
+        "name": "Build a Modern Computer from First Principles: From Nand to Tetris (Project-Centered Course)",
+        "platform": "Coursera",
+        "provider": "Hebrew University of Jerusalem",
+        "level": "Mixed",
+        "rating": "4.9"
+      }
+    ],
+    "NLP": [
+      {
+        "name": "Search 'NLP' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Model deployment": [
+      {
+        "name": "Finance & Quantitative Modeling for Analysts (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Pennsylvania",
+        "level": "Beginner",
+        "rating": "4.5"
+      },
+      {
+        "name": "Business and Financial Modeling (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Pennsylvania",
+        "level": "Beginner",
+        "rating": "4.5"
+      }
+    ],
+    "Hugging Face": [
+      {
+        "name": "User Interface Design (Intermediate)",
+        "platform": "Coursera",
+        "provider": "University of Minnesota",
+        "level": "Intermediate",
+        "rating": "4.6"
+      },
+      {
+        "name": "Understanding Medical Research: Your Facebook Friend is Wrong (Beginner)",
+        "platform": "Coursera",
+        "provider": "Yale University",
+        "level": "Beginner",
+        "rating": "4.8"
+      }
+    ],
+    "CI/CD pipelines": [
+      {
+        "name": "Building Batch Data Pipelines on GCP (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.5"
+      }
+    ],
+    "Bash scripting": [
+      {
+        "name": "Introduction to Scripting in Python (Beginner)",
+        "platform": "Coursera",
+        "provider": "Rice University",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Cloud basics": [
+      {
+        "name": "Cloud Engineering with Google Cloud (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      },
+      {
+        "name": "Developing Applications with Google Cloud Platform (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "Grafana": [
+      {
+        "name": "Search 'Grafana' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Prometheus": [
+      {
+        "name": "Search 'Prometheus' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Jenkins": [
+      {
+        "name": "Search 'Jenkins' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Project planning": [
+      {
+        "name": "Project Management & Other Tools for Career Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Project Management Principles and Practices (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Agile": [
+      {
+        "name": "Agile Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Virginia",
+        "level": "Beginner",
+        "rating": "4.7"
+      },
+      {
+        "name": "Agile Meets Design Thinking (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Virginia",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Scrum": [
+      {
+        "name": "Agile \u0438 Scrum \u0432 \u0440\u0430\u0431\u043e\u0442\u0435 \u043d\u0430\u0434 \u043f\u0440\u043e\u0435\u043a\u0442\u0430\u043c\u0438 \u0438 \u043f\u0440\u043e\u0434\u0443\u043a\u0442\u0430\u043c\u0438 (Beginner)",
+        "platform": "Coursera",
+        "provider": "ScrumTrek",
+        "level": "Beginner",
+        "rating": "4.9"
+      }
+    ],
+    "Stakeholder management": [
+      {
+        "name": "Project Management & Other Tools for Career Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Project Management Principles and Practices (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Risk management": [
+      {
+        "name": "Project Management & Other Tools for Career Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Project Management Principles and Practices (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Jira": [
+      {
+        "name": "Agile with Atlassian Jira (Beginner)",
+        "platform": "Coursera",
+        "provider": "Atlassian",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Program management": [
+      {
+        "name": "Programming for Everybody (Getting Started with Python)",
+        "platform": "Coursera",
+        "provider": "University of Michigan",
+        "level": "Mixed",
+        "rating": "4.8"
+      },
+      {
+        "name": "R Programming (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Johns Hopkins University",
+        "level": "Intermediate",
+        "rating": "4.6"
+      }
+    ],
+    "Change management": [
+      {
+        "name": "Project Management & Other Tools for Career Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Project Management Principles and Practices (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Contract management": [
+      {
+        "name": "Project Management & Other Tools for Career Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Project Management Principles and Practices (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Portfolio management": [
+      {
+        "name": "Project Management & Other Tools for Career Development (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.6"
+      },
+      {
+        "name": "Project Management Principles and Practices (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "Resource planning": [
+      {
+        "name": "Initiating and Planning Projects",
+        "platform": "Coursera",
+        "provider": "University of California, Irvine",
+        "level": "Mixed",
+        "rating": "4.7"
+      },
+      {
+        "name": "Fundamentals of Project Planning and Management (Beginner)",
+        "platform": "Coursera",
+        "provider": "University of Virginia",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "TCP/IP": [
+      {
+        "name": "Search 'TCP/IP' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Routing": [
+      {
+        "name": "Search 'Routing' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Switching": [
+      {
+        "name": "Search 'Switching' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Cisco IOS": [
+      {
+        "name": "Primeros Auxilios Psicol\u00f3gicos (PAP)",
+        "platform": "Coursera",
+        "provider": "Universitat Aut\u00f2noma de Barcelona",
+        "level": "Mixed",
+        "rating": "4.8"
+      },
+      {
+        "name": "Fundamentos de Excel para Negocios (Beginner)",
+        "platform": "Coursera",
+        "provider": "Universidad Austral",
+        "level": "Beginner",
+        "rating": "4.7"
+      }
+    ],
+    "VPN": [
+      {
+        "name": "Search 'VPN' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Network troubleshooting": [
+      {
+        "name": "Neural Networks and Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.9"
+      },
+      {
+        "name": "Networking in Google Cloud (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "SD-WAN": [
+      {
+        "name": "Search 'SD-WAN' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Network automation": [
+      {
+        "name": "Neural Networks and Deep Learning (Intermediate)",
+        "platform": "Coursera",
+        "provider": "deeplearning.ai",
+        "level": "Intermediate",
+        "rating": "4.9"
+      },
+      {
+        "name": "Networking in Google Cloud (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "Cloud networking": [
+      {
+        "name": "Cloud Engineering with Google Cloud (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      },
+      {
+        "name": "Developing Applications with Google Cloud Platform (Intermediate)",
+        "platform": "Coursera",
+        "provider": "Google Cloud",
+        "level": "Intermediate",
+        "rating": "4.7"
+      }
+    ],
+    "MPLS": [
+      {
+        "name": "Search 'MPLS' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "BGP": [
+      {
+        "name": "Search 'BGP' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ],
+    "Wireshark": [
+      {
+        "name": "Search 'Wireshark' courses",
+        "platform": "Coursera / Udemy / LinkedIn Learning",
+        "provider": "",
+        "level": "",
+        "rating": ""
+      }
+    ]
+  }
+}

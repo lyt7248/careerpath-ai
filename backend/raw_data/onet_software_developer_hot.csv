@@ -1,0 +1,149 @@
+Percentage,Technology Skill,In Demand
+26,Python,Yes
+24,Oracle Java,Yes
+24,Amazon Web Services AWS software,Yes
+23,Structured query language SQL,Yes
+20,JavaScript,Yes
+17,Microsoft Azure software,Yes
+13,Git,Yes
+12,C#,Yes
+12,React,Yes
+12,Kubernetes,Yes
+11,Docker,Yes
+10,C++,Yes
+10,Google Angular,Yes
+10,Linux,Yes
+10,Cascading style sheets CSS,Yes
+8,Hypertext markup language HTML,Yes
+8,Jenkins CI,Yes
+7,Atlassian JIRA,Yes
+7,Node.js,Yes
+7,TypeScript,Yes
+6,GitHub,Yes
+6,C,Yes
+6,NoSQL,Yes
+5,PostgreSQL,Yes
+5,Spring Boot,Yes
+5,Apache Kafka,Yes
+5,IBM Terraform,Yes
+5,Spring Framework,Yes
+5,Microsoft .NET Framework,Yes
+5,JavaScript Object Notation JSON,Yes
+5,Extensible markup language XML,Yes
+4,Go,
+4,Salesforce software,
+4,MongoDB,
+4,Microsoft SQL Server,
+3,MySQL,
+3,Microsoft Power BI,
+3,UNIX,
+3,Ansible software,
+3,GitLab,
+3,Microsoft PowerShell,
+3,Oracle Java 2 Platform Enterprise Edition J2EE,
+3,Bash,
+3,Google Android,
+3,Microsoft Excel,
+3,ServiceNow,
+3,Atlassian Confluence,
+2,jQuery,
+2,Apple iOS,
+2,Microsoft Visual Studio,
+2,Microsoft Office software,
+2,Atlassian Bitbucket,
+2,Apache Maven,
+2,SAP software,
+2,Tableau,
+2,Amazon Elastic Compute Cloud EC2,
+2,JUnit,
+2,Apache Spark,
+2,GraphQL,
+2,Splunk Enterprise,
+2,Vue.js,
+2,Oracle PL/SQL,
+2,Microsoft ASP.NET,
+2,Microsoft SharePoint,
+2,Snowflake,
+2,Microsoft PowerPoint,
+2,R,
+2,Swift,
+2,Amazon DynamoDB,
+2,Hibernate ORM,
+1,Amazon Web Services AWS CloudFormation,
+1,IBM DB2,
+1,Ruby,
+1,Shell script,
+1,Apache Hadoop,
+1,Redis,
+1,Bootstrap,
+1,Perl,
+1,Red Hat OpenShift,
+1,Workday software,
+1,Scala,
+1,IBM WebSphere MQ,
+1,Microsoft Power Automate,
+1,Eclipse IDE,
+1,PHP,
+1,Elasticsearch,
+1,Transact-SQL,
+1,Selenium,
+1,Apache Subversion SVN,
+1,Microsoft SQL Server Reporting Services SSRS,
+1,Microsoft SQL Server Integration Services SSIS,
+1,Apache Cassandra,
+1,Microsoft Active Directory,
+1,AJAX,
+1,Apache Tomcat,
+1,Oracle Database,
+1,Microsoft Visio,
+1,The MathWorks MATLAB,
+1,Django,
+1,Informatica software,
+1,Oracle SQL Developer,
+1,Microsoft Access,
+1,Microsoft Outlook,
+1,Microsoft Team Foundation Server,
+0,UNIX Shell,
+0,Puppet,
+0,TensorFlow,
+0,Microsoft Visual Basic,
+0,PyTorch,
+0,Microsoft Teams,
+0,Amazon Redshift,
+0,Oracle Cloud software,
+0,Apache Airflow,
+0,Microsoft Windows Server,
+0,Chef,
+0,Apache Hive,
+0,Red Hat Enterprise Linux,
+0,Microsoft Word,
+0,SAS,
+0,Oracle PeopleSoft,
+0,Microsoft Active Server Pages ASP,
+0,Apple macOS,
+0,Teradata Database,
+0,Microsoft Windows,
+0,Figma,
+0,ESRI ArcGIS software,
+0,Microsoft Project,
+0,Microsoft Visual Basic for Applications VBA,
+0,SAP ERP,
+0,Zoom,
+0,Slack,
+0,Alteryx software,
+0,Border Gateway Protocol BGP,
+0,Google Analytics,
+0,Adobe Photoshop,
+0,WordPress,
+0,Adobe Illustrator,
+0,Cisco Webex,
+0,Marketo Marketing Automation,
+0,Adobe Creative Cloud software,
+0,Adobe InDesign,
+0,Oracle Primavera Enterprise Project Portfolio Management,
+0,Google Sheets,
+0,IBM SPSS Statistics,
+0,Adobe After Effects,
+0,Trimble SketchUp Pro,
+0,Adobe Acrobat,
+n/a,Google Docs,

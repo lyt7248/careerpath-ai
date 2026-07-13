@@ -1,0 +1,31 @@
+Percentage,Technology Skill,Hot Technology
+65,Python,Yes
+34,Amazon Web Services AWS software,Yes
+27,PyTorch,Yes
+25,TensorFlow,Yes
+22,Microsoft Azure software,Yes
+19,Structured query language SQL,Yes
+18,Kubernetes,Yes
+16,C++,Yes
+16,Oracle Java,Yes
+15,Docker,Yes
+12,Apache Spark,Yes
+11,R,Yes
+10,Linux,Yes
+10,IBM Terraform,Yes
+10,Scikit-learn,
+9,Go,Yes
+8,Git,Yes
+6,GitHub,Yes
+6,Ansible software,Yes
+6,Jenkins CI,Yes
+6,C,Yes
+6,Apache Hadoop,Yes
+6,JavaScript,Yes
+5,Grafana Labs Grafana Cloud,
+5,Splunk Enterprise,Yes
+5,pandas,
+5,Amazon Web Services AWS SageMaker,
+5,Bash,Yes
+5,Scala,Yes
+5,NoSQL,Yes

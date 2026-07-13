@@ -1,0 +1,32 @@
+# Environment / secrets
+.env
+_env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# Databases and vector store
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+chromadb/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+backend/raw_data/jobstreet_malaysia.csv

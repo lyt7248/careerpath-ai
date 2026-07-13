@@ -1,0 +1,1049 @@
+{
+  "metadata": {
+    "sources": [
+      "ONET Online (onetonline.org) — Hot Technologies frequency data",
+      "Lightcast job postings data via ONET (Jul 2024 - Jun 2025)",
+      "Malaysian ICT salary benchmarks — JobStreet Malaysia 2024-2025"
+    ],
+    "datasets": [
+      "data/onet_hot_technologies_master.csv",
+      "data/onet_indemand_technologies_master.csv"
+    ],
+    "salary_basis": "MYR based on JobStreet Malaysia market data 2024-2025",
+    "frequency_basis": "Per-skill: O*NET In-Demand Technologies frequency where a verified match exists (see skill_frequency_provenance), otherwise an expert-estimated default. Real vs estimated is recorded per skill.",
+    "last_updated": "2026",
+    "version": "2.0",
+    "frequency_real_count": 40,
+    "frequency_estimated_count": 55
+  },
+  "roles": [
+    {
+      "title": "Data Analyst",
+      "onet_code": "15-2051.01",
+      "onet_title": "Business Intelligence Analysts",
+      "required_skills": [
+        "SQL",
+        "Python",
+        "Microsoft Power BI",
+        "Microsoft Excel",
+        "Tableau",
+        "Statistics"
+      ],
+      "advanced_skills": [
+        "Apache Spark",
+        "Snowflake",
+        "SAS",
+        "R",
+        "Machine Learning basics",
+        "Google Analytics"
+      ],
+      "soft_skills": [
+        "Critical Thinking",
+        "Complex Problem Solving",
+        "Active Learning",
+        "Systems Analysis",
+        "Mathematics"
+      ],
+      "skill_frequency": {
+        "SQL": 35,
+        "Python": 19,
+        "Microsoft Power BI": 19,
+        "Microsoft Excel": 18,
+        "Tableau": 19,
+        "Statistics": 30,
+        "Apache Spark": 1,
+        "Snowflake": 4,
+        "SAS": 5,
+        "R": 10,
+        "Machine Learning basics": 30,
+        "Google Analytics": 0
+      },
+      "demand_trend": "growing",
+      "avg_salary_myr": 6025,
+      "entry_level_years": 0,
+      "related_roles": [
+        "Data Scientist",
+        "Business Analyst",
+        "ML Engineer"
+      ],
+      "certifications": [
+        "Google Data Analytics",
+        "Microsoft PL-300",
+        "IBM Data Analyst"
+      ],
+      "core_tasks": [
+        "Analyse data to identify trends and patterns",
+        "Create dashboards and visualisations for stakeholders",
+        "Write SQL queries to extract and manipulate data",
+        "Present findings to non-technical audiences",
+        "Maintain and improve data pipelines"
+      ],
+      "skill_frequency_provenance": {
+        "SQL": {
+          "value_source": "onet-alias",
+          "onet_skill": "Structured query language SQL",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Python": {
+          "value_source": "onet-exact",
+          "onet_skill": "Python",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Microsoft Power BI": {
+          "value_source": "onet-exact",
+          "onet_skill": "Microsoft Power BI",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Microsoft Excel": {
+          "value_source": "onet-exact",
+          "onet_skill": "Microsoft Excel",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Tableau": {
+          "value_source": "onet-exact",
+          "onet_skill": "Tableau",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Statistics": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Apache Spark": {
+          "value_source": "onet-exact",
+          "onet_skill": "Apache Spark",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Snowflake": {
+          "value_source": "onet-exact",
+          "onet_skill": "Snowflake",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "SAS": {
+          "value_source": "onet-exact",
+          "onet_skill": "SAS",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "R": {
+          "value_source": "onet-exact",
+          "onet_skill": "R",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Machine Learning basics": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Google Analytics": {
+          "value_source": "onet-exact",
+          "onet_skill": "Google Analytics",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        }
+      }
+    },
+    {
+      "title": "Software Developer",
+      "onet_code": "15-1252.00",
+      "onet_title": "Software Developers",
+      "required_skills": [
+        "Python",
+        "Java",
+        "JavaScript",
+        "Git",
+        "REST APIs",
+        "SQL basics"
+      ],
+      "advanced_skills": [
+        "React",
+        "Node.js",
+        "Docker",
+        "CI/CD",
+        "AWS basics",
+        "TypeScript"
+      ],
+      "soft_skills": [
+        "Critical Thinking",
+        "Complex Problem Solving",
+        "Active Learning",
+        "Coordination",
+        "Judgment and Decision Making"
+      ],
+      "skill_frequency": {
+        "Python": 26,
+        "Java": 24,
+        "JavaScript": 20,
+        "Git": 13,
+        "REST APIs": 30,
+        "SQL basics": 23,
+        "React": 12,
+        "Node.js": 7,
+        "Docker": 11,
+        "CI/CD": 30,
+        "AWS basics": 24,
+        "TypeScript": 7
+      },
+      "demand_trend": "stable-high",
+      "avg_salary_myr": 6313,
+      "entry_level_years": 0,
+      "related_roles": [
+        "Full Stack Developer",
+        "Backend Developer",
+        "DevOps Engineer"
+      ],
+      "certifications": [
+        "AWS Developer Associate",
+        "Oracle Java SE",
+        "Microsoft AZ-204"
+      ],
+      "core_tasks": [
+        "Design and develop software applications",
+        "Write clean and maintainable code",
+        "Debug and resolve software defects",
+        "Collaborate with cross-functional teams",
+        "Conduct code reviews and testing"
+      ],
+      "skill_frequency_provenance": {
+        "Python": {
+          "value_source": "onet-exact",
+          "onet_skill": "Python",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Java": {
+          "value_source": "onet-alias",
+          "onet_skill": "Oracle Java",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "JavaScript": {
+          "value_source": "onet-exact",
+          "onet_skill": "JavaScript",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Git": {
+          "value_source": "onet-exact",
+          "onet_skill": "Git",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "REST APIs": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "SQL basics": {
+          "value_source": "onet-alias",
+          "onet_skill": "Structured query language SQL",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "React": {
+          "value_source": "onet-exact",
+          "onet_skill": "React",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Node.js": {
+          "value_source": "onet-exact",
+          "onet_skill": "Node.js",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Docker": {
+          "value_source": "onet-exact",
+          "onet_skill": "Docker",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "CI/CD": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "AWS basics": {
+          "value_source": "onet-alias",
+          "onet_skill": "Amazon Web Services AWS software",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "TypeScript": {
+          "value_source": "onet-exact",
+          "onet_skill": "TypeScript",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        }
+      }
+    },
+    {
+      "title": "Cybersecurity Analyst",
+      "onet_code": "15-1212.00",
+      "onet_title": "Information Security Analysts",
+      "required_skills": [
+        "Network Security",
+        "Linux",
+        "SIEM tools",
+        "Incident Response",
+        "Risk Assessment",
+        "Firewalls"
+      ],
+      "advanced_skills": [
+        "Penetration Testing",
+        "Digital Forensics",
+        "SOC operations",
+        "Cloud Security",
+        "Threat Intelligence"
+      ],
+      "soft_skills": [
+        "Critical Thinking",
+        "Complex Problem Solving",
+        "Active Learning",
+        "Systems Analysis",
+        "Judgment and Decision Making"
+      ],
+      "skill_frequency": {
+        "Network Security": 30,
+        "Linux": 15,
+        "SIEM tools": 30,
+        "Incident Response": 30,
+        "Risk Assessment": 30,
+        "Firewalls": 17,
+        "Penetration Testing": 30,
+        "Digital Forensics": 30,
+        "SOC operations": 30,
+        "Cloud Security": 30,
+        "Threat Intelligence": 30
+      },
+      "demand_trend": "high-growth",
+      "avg_salary_myr": 6500,
+      "entry_level_years": 1,
+      "related_roles": [
+        "Security Engineer",
+        "SOC Analyst",
+        "Penetration Tester"
+      ],
+      "certifications": [
+        "CompTIA Security+",
+        "CEH",
+        "CISSP",
+        "SC-900"
+      ],
+      "core_tasks": [
+        "Monitor networks for security breaches",
+        "Investigate security incidents and violations",
+        "Install and maintain security software",
+        "Conduct vulnerability assessments",
+        "Prepare reports on security status"
+      ],
+      "skill_frequency_provenance": {
+        "Network Security": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Linux": {
+          "value_source": "onet-exact",
+          "onet_skill": "Linux",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "SIEM tools": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Incident Response": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Risk Assessment": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Firewalls": {
+          "value_source": "onet-alias",
+          "onet_skill": "Firewall software",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Penetration Testing": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Digital Forensics": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "SOC operations": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Cloud Security": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Threat Intelligence": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        }
+      }
+    },
+    {
+      "title": "Cloud Engineer",
+      "onet_code": "15-1299.08",
+      "onet_title": "Computer Systems Engineers/Architects",
+      "required_skills": [
+        "AWS",
+        "Azure",
+        "Linux",
+        "Networking basics",
+        "Docker",
+        "Infrastructure as Code"
+      ],
+      "advanced_skills": [
+        "Kubernetes",
+        "Terraform",
+        "Serverless",
+        "Cost optimization",
+        "Multi-cloud",
+        "Ansible"
+      ],
+      "soft_skills": [
+        "Critical Thinking",
+        "Complex Problem Solving",
+        "Active Learning",
+        "Systems Analysis",
+        "Coordination"
+      ],
+      "skill_frequency": {
+        "AWS": 30,
+        "Azure": 26,
+        "Linux": 15,
+        "Networking basics": 30,
+        "Docker": 10,
+        "Infrastructure as Code": 30,
+        "Kubernetes": 17,
+        "Terraform": 16,
+        "Serverless": 30,
+        "Cost optimization": 30,
+        "Multi-cloud": 30,
+        "Ansible": 10
+      },
+      "demand_trend": "high-growth",
+      "avg_salary_myr": 10151,
+      "entry_level_years": 1,
+      "related_roles": [
+        "DevOps Engineer",
+        "Site Reliability Engineer",
+        "Solutions Architect"
+      ],
+      "certifications": [
+        "AWS SAA-C03",
+        "AZ-900",
+        "Google ACE"
+      ],
+      "core_tasks": [
+        "Design and implement cloud infrastructure",
+        "Manage cloud cost optimisation",
+        "Implement security and compliance controls",
+        "Automate infrastructure provisioning",
+        "Monitor cloud system performance"
+      ],
+      "skill_frequency_provenance": {
+        "AWS": {
+          "value_source": "onet-alias",
+          "onet_skill": "Amazon Web Services AWS software",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Azure": {
+          "value_source": "onet-alias",
+          "onet_skill": "Microsoft Azure software",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Linux": {
+          "value_source": "onet-exact",
+          "onet_skill": "Linux",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Networking basics": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Docker": {
+          "value_source": "onet-exact",
+          "onet_skill": "Docker",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Infrastructure as Code": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Kubernetes": {
+          "value_source": "onet-exact",
+          "onet_skill": "Kubernetes",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Terraform": {
+          "value_source": "onet-alias",
+          "onet_skill": "IBM Terraform",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Serverless": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Cost optimization": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Multi-cloud": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Ansible": {
+          "value_source": "onet-alias",
+          "onet_skill": "Ansible software",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        }
+      }
+    },
+    {
+      "title": "AI/ML Engineer",
+      "onet_code": "15-1221.00",
+      "onet_title": "Computer and Information Research Scientists",
+      "required_skills": [
+        "Python",
+        "Machine Learning",
+        "Deep Learning",
+        "TensorFlow",
+        "PyTorch",
+        "Statistics"
+      ],
+      "advanced_skills": [
+        "LLM fine-tuning",
+        "MLOps",
+        "Computer Vision",
+        "NLP",
+        "Model deployment",
+        "Hugging Face"
+      ],
+      "soft_skills": [
+        "Critical Thinking",
+        "Complex Problem Solving",
+        "Active Learning",
+        "Systems Analysis",
+        "Mathematics"
+      ],
+      "skill_frequency": {
+        "Python": 65,
+        "Machine Learning": 30,
+        "Deep Learning": 30,
+        "TensorFlow": 25,
+        "PyTorch": 27,
+        "Statistics": 30,
+        "LLM fine-tuning": 30,
+        "MLOps": 30,
+        "Computer Vision": 30,
+        "NLP": 30,
+        "Model deployment": 30,
+        "Hugging Face": 30
+      },
+      "demand_trend": "very-high-growth",
+      "avg_salary_myr": 7091,
+      "entry_level_years": 1,
+      "related_roles": [
+        "Data Scientist",
+        "Research Engineer",
+        "NLP Engineer"
+      ],
+      "certifications": [
+        "TensorFlow Developer Certificate",
+        "AWS ML Specialty",
+        "DeepLearning.AI specialisation"
+      ],
+      "core_tasks": [
+        "Design and train machine learning models",
+        "Preprocess and analyse large datasets",
+        "Deploy models to production environments",
+        "Evaluate and improve model performance",
+        "Research and implement new ML techniques"
+      ],
+      "skill_frequency_provenance": {
+        "Python": {
+          "value_source": "onet-exact",
+          "onet_skill": "Python",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Machine Learning": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Deep Learning": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "TensorFlow": {
+          "value_source": "onet-exact",
+          "onet_skill": "TensorFlow",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "PyTorch": {
+          "value_source": "onet-exact",
+          "onet_skill": "PyTorch",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Statistics": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "LLM fine-tuning": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "MLOps": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Computer Vision": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "NLP": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Model deployment": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Hugging Face": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        }
+      }
+    },
+    {
+      "title": "DevOps Engineer",
+      "onet_code": "15-1244.00",
+      "onet_title": "Network and Computer Systems Administrators",
+      "required_skills": [
+        "Linux",
+        "Git",
+        "CI/CD pipelines",
+        "Docker",
+        "Bash scripting",
+        "Cloud basics"
+      ],
+      "advanced_skills": [
+        "Kubernetes",
+        "Ansible",
+        "Grafana",
+        "Prometheus",
+        "Terraform",
+        "Jenkins"
+      ],
+      "soft_skills": [
+        "Critical Thinking",
+        "Complex Problem Solving",
+        "Coordination",
+        "Active Learning",
+        "Systems Analysis"
+      ],
+      "skill_frequency": {
+        "Linux": 25,
+        "Git": 2,
+        "CI/CD pipelines": 30,
+        "Docker": 3,
+        "Bash scripting": 6,
+        "Cloud basics": 30,
+        "Kubernetes": 30,
+        "Ansible": 7,
+        "Grafana": 30,
+        "Prometheus": 30,
+        "Terraform": 30,
+        "Jenkins": 30
+      },
+      "demand_trend": "growing",
+      "avg_salary_myr": 6800,
+      "entry_level_years": 1,
+      "related_roles": [
+        "Cloud Engineer",
+        "Site Reliability Engineer",
+        "Platform Engineer"
+      ],
+      "certifications": [
+        "CKA Kubernetes",
+        "AWS DevOps Professional",
+        "GitLab CI/CD Certified"
+      ],
+      "core_tasks": [
+        "Build and maintain CI/CD pipelines",
+        "Automate infrastructure provisioning",
+        "Monitor system performance and reliability",
+        "Manage containerised applications",
+        "Collaborate with development teams on deployments"
+      ],
+      "skill_frequency_provenance": {
+        "Linux": {
+          "value_source": "onet-exact",
+          "onet_skill": "Linux",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Git": {
+          "value_source": "onet-exact",
+          "onet_skill": "Git",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "CI/CD pipelines": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Docker": {
+          "value_source": "onet-exact",
+          "onet_skill": "Docker",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Bash scripting": {
+          "value_source": "onet-alias",
+          "onet_skill": "Bash",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Cloud basics": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Kubernetes": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Ansible": {
+          "value_source": "onet-alias",
+          "onet_skill": "Ansible software",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Grafana": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Prometheus": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Terraform": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Jenkins": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        }
+      }
+    },
+    {
+      "title": "IT Project Manager",
+      "onet_code": "11-3021.00",
+      "onet_title": "Computer and Information Systems Managers",
+      "required_skills": [
+        "Project planning",
+        "Agile",
+        "Scrum",
+        "Stakeholder management",
+        "Risk management",
+        "Jira"
+      ],
+      "advanced_skills": [
+        "Program management",
+        "Change management",
+        "Contract management",
+        "Portfolio management",
+        "Resource planning"
+      ],
+      "soft_skills": [
+        "Leadership",
+        "Critical Thinking",
+        "Coordination",
+        "Judgment and Decision Making",
+        "Active Listening"
+      ],
+      "skill_frequency": {
+        "Project planning": 30,
+        "Agile": 30,
+        "Scrum": 30,
+        "Stakeholder management": 30,
+        "Risk management": 30,
+        "Jira": 16,
+        "Program management": 30,
+        "Change management": 30,
+        "Contract management": 30,
+        "Portfolio management": 30,
+        "Resource planning": 30
+      },
+      "demand_trend": "stable",
+      "avg_salary_myr": 9139,
+      "entry_level_years": 3,
+      "related_roles": [
+        "Scrum Master",
+        "Product Owner",
+        "Business Analyst"
+      ],
+      "certifications": [
+        "PMP",
+        "PRINCE2",
+        "PSM I",
+        "AgilePM"
+      ],
+      "core_tasks": [
+        "Plan and oversee IT projects from initiation to closure",
+        "Manage project budgets and timelines",
+        "Coordinate cross-functional teams",
+        "Identify and mitigate project risks",
+        "Report project status to senior stakeholders"
+      ],
+      "skill_frequency_provenance": {
+        "Project planning": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Agile": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Scrum": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Stakeholder management": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Risk management": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Jira": {
+          "value_source": "onet-alias",
+          "onet_skill": "Atlassian JIRA",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Program management": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Change management": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Contract management": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Portfolio management": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Resource planning": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        }
+      }
+    },
+    {
+      "title": "Network Engineer",
+      "onet_code": "15-1241.00",
+      "onet_title": "Computer Network Architects",
+      "required_skills": [
+        "TCP/IP",
+        "Routing",
+        "Switching",
+        "Cisco IOS",
+        "Firewalls",
+        "VPN",
+        "Network troubleshooting"
+      ],
+      "advanced_skills": [
+        "SD-WAN",
+        "Network automation",
+        "Cloud networking",
+        "MPLS",
+        "BGP",
+        "Wireshark"
+      ],
+      "soft_skills": [
+        "Critical Thinking",
+        "Complex Problem Solving",
+        "Active Learning",
+        "Systems Analysis",
+        "Coordination"
+      ],
+      "skill_frequency": {
+        "TCP/IP": 30,
+        "Routing": 30,
+        "Switching": 30,
+        "Cisco IOS": 30,
+        "Firewalls": 25,
+        "VPN": 30,
+        "Network troubleshooting": 30,
+        "SD-WAN": 30,
+        "Network automation": 30,
+        "Cloud networking": 30,
+        "MPLS": 30,
+        "BGP": 15,
+        "Wireshark": 30
+      },
+      "demand_trend": "stable",
+      "avg_salary_myr": 5912,
+      "entry_level_years": 0,
+      "related_roles": [
+        "Network Security Engineer",
+        "Cloud Network Engineer",
+        "Telecom Engineer"
+      ],
+      "certifications": [
+        "CCNA",
+        "CCNP",
+        "CompTIA Network+",
+        "Juniper JNCIA"
+      ],
+      "core_tasks": [
+        "Design and implement network infrastructure",
+        "Configure and maintain routers and switches",
+        "Troubleshoot network connectivity issues",
+        "Monitor network performance and security",
+        "Plan network upgrades and expansions"
+      ],
+      "skill_frequency_provenance": {
+        "TCP/IP": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Routing": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Switching": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Cisco IOS": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Firewalls": {
+          "value_source": "onet-alias",
+          "onet_skill": "Firewall software",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "VPN": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Network troubleshooting": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "SD-WAN": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Network automation": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "Cloud networking": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "MPLS": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        },
+        "BGP": {
+          "value_source": "onet-alias",
+          "onet_skill": "Border Gateway Protocol BGP",
+          "onet_files": "In-Demand + Hot Technologies",
+          "data_period": "Jul 2024 - Jun 2025"
+        },
+        "Wireshark": {
+          "value_source": "expert-estimate",
+          "onet_skill": null,
+          "note": "curated competency with no direct O*NET technology match"
+        }
+      }
+    }
+  ]
+}
