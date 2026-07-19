@@ -17,10 +17,10 @@ from typing import List, Optional
 from orchestrator import run_orchestrator
 from utils.database import (
     save_user_roadmap, load_user_roadmap,
-    # NEW — roadmap history (view + restore)
+    # Roadmap history (view + restore)
     get_roadmap_history, get_roadmap_history_entry, restore_roadmap_from_history,
-    # NEW — needed to reinstate a restored history entry's saved checklist
-    # state after save_user_roadmap()'s reset_progress zeroes it out.
+    # Reinstates a restored history entry's saved checklist state after
+    # save_user_roadmap()'s reset_progress zeroes it out.
     save_skill_progress,
 )
 from agents.skill_gap_agent import run_skill_gap_agent, compute_skill_gap_core
@@ -28,16 +28,9 @@ from agents.roadmap_agent import run_roadmap_agent
 from agents.explainability_agent import run_explainability_agent
 import json
 
-# FIX: this module previously defined its OWN _user_locks dictionary,
-# completely separate from progress.py's. A lock acquired here gave no
-# protection against a concurrent request running through progress.py's
-# /save (which also reads/writes skill_progress_json, both directly and
-# via database.py's _sync_progress_with_known_skills, called from
-# save_user_roadmap below) — two different lock objects guarding the same
-# underlying data. Now imports the single shared registry from
-# utils/locks.py, which progress.py imports too, so every code path that
-# touches a given user's roadmap or progress data serializes against the
-# exact same lock object, not a per-module copy of the same idea.
+# Shared per-user lock registry (also used by progress.py) so every code
+# path touching a given user's roadmap or progress data serializes against
+# the same lock object.
 from utils.locks import get_user_lock as _get_user_lock
 
 from openai import OpenAI
@@ -46,18 +39,12 @@ _classify_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 router = APIRouter()
 
 
-# FIX: Onboarding.jsx and Profile.jsx's custom skill/certification entry
-# previously had NO way to tell whether what was typed actually belonged
-# in the box it was typed into — "CompTIA Security+" under Skills, or
-# "Python" under Certifications, were both accepted silently. A fixed
-# pattern list (mirrored from the frontend) catches well-known ICT
-# certifications instantly, with no API call and no latency, since most
-# real entries either clearly match a known certification name or clearly
-# don't. Only when a term matches NOTHING known does this fall through to
-# a real classification call — the absence of a pattern match doesn't
-# prove something is a plain skill, only that it isn't one of our known
-# certification names, so a genuine but unlisted certification still gets
-# a real judgement rather than being assumed a skill by default.
+# Fixed pattern list (mirrored from the frontend) catches well-known ICT
+# certifications instantly, with no API call. Only when a term matches
+# nothing known does this fall through to a real classification call —
+# not matching a pattern only means it isn't a known certification name,
+# not that it's a plain skill, so an unlisted certification still gets a
+# real judgement.
 _CERT_PATTERNS = [
     r"\bcompTIA\b", r"\baws certified\b", r"\bmicrosoft certified\b",
     r"\bgoogle (cloud )?certified\b", r"\bazure fundamentals\b",
@@ -149,16 +136,16 @@ class AnalyzeRequest(BaseModel):
     current_role:     str
     current_skills:   List[str]
     target_role:      str
-    experience_years: int
+    # 0-50 is a generous real-world ceiling (roughly a full career span)
+    # that rejects obviously invalid entries (e.g. a typo like 10000) before
+    # they get embedded into the Roadmap/Profile Agent prompts. The frontend
+    # should mirror this, but this is the actual enforced guarantee since a
+    # direct API call bypasses any client-side limit.
+    experience_years: int = Field(..., ge=0, le=50)
     education:        str
-    # FIX: no length limit existed here at all — the frontend's textarea had
-    # no cap either, and this text gets embedded verbatim into two separate
-    # LLM prompts (Roadmap Agent's pacing/focus context, and
-    # extract_held_items_from_goals' own call), so an unbounded paste here
-    # bloats both prompts' token cost with no upper bound. 500 chars matches
-    # the cap now enforced client-side on the Update Goals textarea; this is
-    # the actual guarantee; the frontend cap alone doesn't hold against a
-    # direct API call.
+    # 500 chars matches the cap enforced client-side on the Update Goals
+    # textarea; this is the actual guarantee, since goals text is embedded
+    # verbatim into two separate LLM prompts.
     goals:             str = Field(default="", max_length=500)
     certifications:   List[str] = []
 
@@ -227,8 +214,16 @@ def run_analysis(req: AnalyzeRequest):
 
 class UpdateProfileFieldsRequest(BaseModel):
     user_id:           str
+    # Optional (defaults to None, falling back to the existing stored
+    # value) so callers that don't send it keep working unchanged.
+    # current_role feeds background_relevance (roadmap pacing and
+    # job-matching seniority), so it needs to be editable here too.
+    current_role:      Optional[str] = None
     current_skills:    List[str]
-    experience_years:  int
+    # Same bound as AnalyzeRequest.experience_years above, since this is a
+    # second independent entry point that could accept the same invalid
+    # values after initial onboarding.
+    experience_years:  int = Field(..., ge=0, le=50)
     education:         str
     certifications:    List[str] = []
 
@@ -244,7 +239,10 @@ def update_profile_fields(req: UpdateProfileFieldsRequest):
             raise HTTPException(status_code=404, detail="No existing roadmap found for this user.")
 
         existing_profile = existing.get("profile", {}) or {}
-        current_role = existing_profile.get("current_role", "Student")
+        # Uses req.current_role when the frontend sends a non-empty value;
+        # falls back to the existing stored value otherwise, so callers
+        # that don't send this field keep working unchanged.
+        current_role = (req.current_role or "").strip() or existing_profile.get("current_role", "Student")
         target_role  = existing_profile.get("target_role", "")
         goals        = existing_profile.get("goals", "")
 
@@ -612,17 +610,12 @@ def restore_roadmap(user_id: str, history_id: int):
     """
     Restores a past roadmap as the user's active roadmap.
 
-    FIX: this used to unconditionally reset Tracker progress to zero and
-    leave it there — reset_progress=True is still correct (the roadmap
-    structure IS changing relative to whatever was active a second ago,
-    so old indices can't be trusted blindly), but roadmap_history now
-    carries a "skill_progress" snapshot of whatever had been completed the
-    last time THIS SPECIFIC entry's structure was active (captured in
-    save_user_roadmap()'s "archive outgoing progress" step). If that
-    snapshot exists, reapply it right after the reset — restoring an entry
-    now brings its own checklist back instead of always starting blank,
-    while genuinely different roadmaps (a different target role, a fresh
-    Update Goals retake with no prior snapshot) still correctly start at 0.
+    reset_progress=True since the roadmap structure changes relative to
+    whatever was active a moment ago, so old indices can't be trusted. If
+    this history entry has a "skill_progress" snapshot (captured when it
+    was last active — see save_user_roadmap()'s archive step), it's
+    reapplied right after the reset, so restoring an entry brings its own
+    checklist back instead of starting blank.
     """
     lock = _get_user_lock(user_id)
     lock.acquire()
@@ -630,29 +623,6 @@ def restore_roadmap(user_id: str, history_id: int):
         restored = restore_roadmap_from_history(user_id, history_id)
         if not restored:
             raise HTTPException(status_code=404, detail="History entry not found")
-
-        # FIX: this used to hard-reset both of these to [] here, regardless
-        # of what the restored snapshot's own profile actually held.
-        # Neither is index-based like skill_progress_json (a skill NAME or
-        # a phase NUMBER doesn't become invalid just because the roadmap's
-        # phase/skill array indices changed), so there was never a good
-        # reason to wipe them — tracker_added_certifications, right next to
-        # these two, was never reset either and works fine as-is.
-        #
-        # Wiping tracker_added_skills specifically broke "un-completing" a
-        # skill on a restored roadmap: sync_skill_completion() only allows
-        # removing a skill from current_skills if it's listed here, so once
-        # this was cleared, unchecking a Tracker-completed skill silently
-        # did nothing (no skill removed, no gap recalculated) — unlike a
-        # freshly generated roadmap, where this list is intact and
-        # unchecking works normally. Simply not overwriting it lets the
-        # historical value flow through instead, staying consistent with
-        # the skill_progress snapshot restored alongside it — both
-        # describe the exact same point in time.
-        #
-        # Leaving milestone_phases_notified untouched for the same reason:
-        # otherwise a phase already completed and notified before this
-        # snapshot was taken could fire a duplicate notification again.
 
         saved_progress = restored.get("skill_progress") or {}
 

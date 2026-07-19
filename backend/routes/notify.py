@@ -24,15 +24,13 @@ def notify_milestone_complete(req: MilestoneNotifyRequest):
     """
     Sends a milestone email when a phase is freshly completed.
 
-    Guards against re-sending with a PERSISTENT record (profile
-    ["milestone_phases_notified"]) rather than trusting the frontend's
-    single-click before/after check alone — that check can be fooled by a
-    realistic sequence like: complete all skills in a phase (milestone
-    sent) -> later un-complete one skill in that same phase -> re-complete
-    it. From that one click's perspective it looks like a fresh
-    "0 -> fully complete" transition, but the phase was already celebrated
-    once. This endpoint is the single source of truth for "has this exact
-    phase already triggered an email," so no toggle sequence can re-trigger it.
+    Guards against re-sending using a persistent record
+    (profile["milestone_phases_notified"]) rather than trusting the
+    frontend's single-click before/after check alone — that check can be
+    fooled by a sequence like: complete all skills in a phase (milestone
+    sent) -> un-complete one skill -> re-complete it. This endpoint is the
+    single source of truth for whether a given phase has already
+    triggered an email.
     """
     existing = load_user_roadmap(req.user_id)
     if not existing:
@@ -60,12 +58,11 @@ def notify_milestone_complete(req: MilestoneNotifyRequest):
         total_phases=req.total_phases, target_role=req.target_role
     )
 
-    # Record this phase as notified regardless of whether the send actually
-    # succeeded over SMTP — the MILESTONE itself (completing the phase) only
-    # happens once, and we don't want a transient SMTP hiccup to cause a
-    # backlog of retries that then all fire at once later. If email truly
-    # isn't configured at all, is_email_configured() lets the frontend show
-    # an honest "not set up" message instead of implying one was sent.
+    # Recorded as notified regardless of whether the SMTP send actually
+    # succeeded, since the milestone itself (completing the phase) only
+    # happens once and a transient SMTP hiccup shouldn't cause a retry
+    # backlog later. is_email_configured() lets the frontend show an
+    # honest "not set up" message if email isn't configured at all.
     notified_phases.append(req.phase_number)
     profile["milestone_phases_notified"] = notified_phases
     save_user_roadmap(

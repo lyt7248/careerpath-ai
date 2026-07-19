@@ -2,13 +2,8 @@
 # Matches user profile to real ICT job postings from JobStreet Malaysia
 # Dataset: azrai99/job-dataset (HuggingFace, CC BY 4.0)
 #
-# PERFORMANCE FIX: the original calculate_skill_match() called model.encode()
-# fresh for every (user_skill, job_skill) pair, for every job — re-encoding
-# the same skill strings hundreds/thousands of times per request. This
-# version encodes each unique skill string exactly once per request (batched),
-# caches it, and reuses it for every comparison. The matching LOGIC and
-# thresholds (exact match, then cosine similarity >= 0.75) are unchanged —
-# only how the embeddings are computed.
+# Each unique skill string is embedded once per request and cached, then
+# reused for every comparison (exact match, else cosine similarity >= 0.75).
 
 import json
 import os
@@ -19,16 +14,8 @@ import threading
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sentence_transformers import SentenceTransformer, util
 
-# CONCURRENCY FIX (same root cause as skill_gap_agent.py): the underlying
-# Rust tokenizer inside SentenceTransformer is not safe to call from two
-# threads at the same instant — doing so raises "RuntimeError: Already
-# borrowed". FastAPI runs each (non-async) route in its own thread, and
-# React 18 StrictMode double-fires useEffect in dev mode, so two encode()
-# calls can genuinely land at the same moment (e.g. two overlapping Job
-# Matches requests, or a Job Matches request overlapping a Compare Roles
-# request that also calls into a SentenceTransformer instance). This lock
-# serialises every encode() call in this module so the tokenizer is never
-# entered concurrently, regardless of which caller triggered it.
+# Serialises every encode() call in this module — SentenceTransformer's
+# tokenizer isn't safe to call from two threads at once.
 _model_lock = threading.Lock()
 
 SOFT_SKILLS_EXCLUDE = {
@@ -128,12 +115,35 @@ def calculate_skill_match(user_skills: list, job_skills: list, embedding_cache: 
     }
 
 
-def get_user_level(experience_years: int) -> str:
-    if experience_years == 0:
+def compute_effective_experience_years(experience_years: int, background_relevance: str) -> int:
+    """
+    Scales raw work experience down based on how relevant it is to the
+    target role, so seniority bucketing reflects effective (not raw) years.
+    """
+    if background_relevance == "low":
+        # Little overlap with the target role: doesn't count toward seniority.
+        return 0
+    elif background_relevance == "medium":
+        # Partial overlap: count roughly half the raw years.
+        return experience_years // 2
+    else:
+        # "high" (or unrecognised): background is closely aligned, use raw years.
+        return experience_years
+
+
+def get_user_level(experience_years: int, background_relevance: str = "high") -> str:
+    """
+    Buckets a user into entry/junior/mid/senior based on effective (not
+    raw) experience years, so a career pivoter with unrelated background
+    isn't shown senior-level job postings they aren't actually ready for.
+    """
+    effective_years = compute_effective_experience_years(experience_years, background_relevance)
+
+    if effective_years == 0:
         return "entry"
-    elif experience_years <= 2:
+    elif effective_years <= 2:
         return "junior"
-    elif experience_years <= 5:
+    elif effective_years <= 5:
         return "mid"
     else:
         return "senior"
@@ -160,36 +170,70 @@ def run_job_recommender_agent(profile: dict, top_n: int = 5) -> list:
     target_role = profile.get("target_role", "")
     user_skills = profile.get("current_skills", [])
     experience  = profile.get("experience_years", 0)
+    background_relevance = profile.get("background_relevance", "high")
 
-    user_level        = get_user_level(experience)
+    user_level        = get_user_level(experience, background_relevance)
     compatible_levels = LEVEL_COMPATIBILITY.get(user_level, ["entry","junior"])
     excluded_words    = SENIORITY_EXCLUSIONS.get(user_level, [])
+
+    # Log both raw and effective years so it's clear which one drove the result.
+    effective_experience = compute_effective_experience_years(experience, background_relevance)
+    print(f"[JobRecommender] background_relevance={background_relevance!r}, "
+          f"raw_years={experience} -> effective_years={effective_experience} "
+          f"-> user_level={user_level!r} -- showing job seniorities: {compatible_levels}")
 
     # Filter by role category
     role_jobs = [
         j for j in jobs
         if j.get("role_category", "").lower() == target_role.lower()
     ]
+    used_category_fallback = not role_jobs
     if not role_jobs:
         role_jobs = jobs[:100]
 
-    # Filter by seniority and minimum skill count
+    # Filter by seniority and minimum skill count.
+    # Itemized counters below make it clear from the logs WHY a job was
+    # excluded (too few skills, seniority keyword, or level mismatch), or
+    # whether the role_jobs[:20] fallback kicked in.
     filtered_jobs = []
+    excluded_too_few_skills = 0
+    excluded_title_keyword  = 0
+    excluded_seniority      = 0
+
     for job in role_jobs:
         if len(job.get("required_skills", [])) < 2:
+            excluded_too_few_skills += 1
             continue
         title_lower = job["title"].lower()
         if any(w in title_lower for w in excluded_words):
+            excluded_title_keyword += 1
             continue
         job_level    = job.get("experience_level", "entry")
         job_seniority = job.get("seniority", "junior")
         if (job_level not in compatible_levels and
                 job_seniority not in compatible_levels):
+            excluded_seniority += 1
             continue
         filtered_jobs.append(job)
 
+    used_filtered_fallback = not filtered_jobs
     if not filtered_jobs:
         filtered_jobs = role_jobs[:20]
+
+    print(f"[JobRecommender] Filtering breakdown for target_role={target_role!r}, "
+          f"user_level={user_level!r}, compatible_levels={compatible_levels}, "
+          f"excluded_words={excluded_words}:")
+    print(f"  role_jobs matching category: {len(role_jobs)}"
+          f"{' (category fallback used: no jobs matched this category at all)' if used_category_fallback else ''}")
+    print(f"  excluded — too few listed skills (<2): {excluded_too_few_skills}")
+    print(f"  excluded — title contains a seniority-exclusion word: {excluded_title_keyword}")
+    print(f"  excluded — experience_level/seniority field mismatch: {excluded_seniority}")
+    print(f"  passed all filters: {len(filtered_jobs) if not used_filtered_fallback else 0}")
+    if used_filtered_fallback:
+        print(f"  -> NOTHING passed all filters -- fell back to the first "
+              f"{len(filtered_jobs)} role_jobs regardless of seniority match")
+    else:
+        print(f"  final filtered_jobs count: {len(filtered_jobs)}")
 
     # One embedding cache, shared across every job scored in this request —
     # this is what eliminates the redundant re-encoding.
@@ -212,11 +256,8 @@ def run_job_recommender_agent(profile: dict, top_n: int = 5) -> list:
             "title":               job["title"],
             "company":             job["company"],
             "location":            job["location"],
-            # Exposed so the frontend can use the canonical role category
-            # (one of the 8 roles the AI agents understand) when a user picks
-            # "Set as Target" — the specific posting title (e.g. "Information
-            # Security Executive") isn't something skill_gap_agent/
-            # roadmap_agent know how to compute against directly.
+            # Canonical role category (one of the 8 roles the agents
+            # understand), used when the user picks "Set as Target".
             "role_category":       job.get("role_category", target_role),
             "employment_type":     job.get("employment_type", "Full time"),
             "experience_required": job.get("experience_required",
@@ -226,8 +267,10 @@ def run_job_recommender_agent(profile: dict, top_n: int = 5) -> list:
             "salary_max":          job.get("salary_max"),
             "required_skills":     required,
             "preferred_skills":    job.get("preferred_skills", []),
+            # max_len=None keeps the encoding cleanup but sends the full
+            # text, leaving display truncation to the frontend.
             "description":         clean_display_text(
-                                       job.get("description", ""), 500
+                                       job.get("description", ""), max_len=None
                                    ),
             "source":              job.get("source", "JobStreet Malaysia"),
             "match_percentage":    match_result["match_percentage"],
@@ -284,7 +327,7 @@ def search_jobs(profile: dict, query: str, limit: int = 30) -> list:
             "salary_max":          job.get("salary_max"),
             "required_skills":     required,
             "preferred_skills":    job.get("preferred_skills", []),
-            "description":         clean_display_text(job.get("description", ""), 500),
+            "description":         clean_display_text(job.get("description", ""), max_len=None),
             "source":              job.get("source", "JobStreet Malaysia"),
             "match_percentage":    match_result["match_percentage"],
             "matched_skills":      match_result["matched"],

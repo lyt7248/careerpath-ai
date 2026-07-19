@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MapPin, DollarSign, CheckCircle2, Lightbulb, Target, Bookmark, BookmarkCheck, Briefcase,
-         ChevronLeft, ChevronRight } from "lucide-react";
+         ChevronLeft, ChevronRight, Clock, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getJobs, saveJob, getSavedJobs, deleteSavedJob, updateTarget, searchJobs } from "../api/client";
 import { Search, X } from "lucide-react";
@@ -15,38 +15,37 @@ export default function Jobs() {
   const [selected,  setSelected]  = useState(null);
   const [locFilter, setLocFilter] = useState("All");
   const [matchFilter, setMatchFilter] = useState("All");
-  // FIX: was a single global boolean (`replacing`), which drove a full-page
-  // `fixed inset-0` blur overlay over the ENTIRE app while "Set as Target"
-  // was in flight — jarring, and disproportionate to a single-card action.
-  // Tracking the specific job id instead lets the loading state render
-  // inline, in the same panel the confirm step just occupied, exactly like
-  // savingId already does for the bookmark toggle below.
   const [replacingId, setReplacingId] = useState(null);
   const [replaceMsg, setReplaceMsg] = useState("");
-  // FIX: this used to be window.confirm(), a native browser dialog that
-  // shows as "localhost says" and renders at the top of the browser
-  // chrome rather than in the page — jarring and out of place next to the
-  // rest of the UI. Replaced with an inline two-step confirm inside the
-  // same panel: clicking "Set as Target" reveals a warning + explicit
-  // Yes/Cancel, no browser-native popup involved.
   const [confirmingJob, setConfirmingJob] = useState(null);
   const [savedIds, setSavedIds] = useState(new Set());
+  const [expandedDescriptions, setExpandedDescriptions] = useState(new Set());
   const [savingId, setSavingId] = useState(null);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
-  // Keyword search across the FULL job dataset, beyond your auto-matched role
   const [searchQuery, setSearchQuery]   = useState("");
   const [searchActive, setSearchActive] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
-  // Page-based pagination — 10 jobs per page, resets to page 1 whenever the
-  // underlying list changes (new search, filter change, etc.) so you're
-  // never stranded on a page number that no longer has anything on it.
   const [currentPage, setCurrentPage] = useState(1);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   function getProfile() {
     const cached = localStorage.getItem("roadmap_result");
     return cached ? JSON.parse(cached).profile : null;
+  }
+
+  // Checks whether a job card is the user's current active target, so
+  // "Set as Target" isn't re-clickable for a job that's already driving
+  // the roadmap (which would trigger a pointless regeneration + Tracker
+  // reset). Compared on both title and company, since two different
+  // employers can post identically-titled roles.
+  const currentProfile = getProfile();
+  function isCurrentTarget(job) {
+    if (!currentProfile?.target_job_title) return false;
+    return (
+      currentProfile.target_job_title === job.title &&
+      (currentProfile.target_company || "") === (job.company || "")
+    );
   }
 
   useEffect(() => {
@@ -109,13 +108,6 @@ export default function Jobs() {
   }
 
   function handleSetTarget(job) {
-    // No silent fallback to job.title anymore — that was the root cause of
-    // Compare Roles (and skill_gap_agent generally) breaking with "role not
-    // found", since job.title is the specific posting title (e.g.
-    // "Information Security Executive"), not one of the 8 canonical
-    // categories the AI agents actually understand. If role_category is
-    // genuinely missing for this job, surface that clearly instead of
-    // quietly sending a value that will break things downstream.
     if (!job.role_category) {
       setReplaceMsg(
         `Can't set this as target, this job posting is missing a role ` +
@@ -124,7 +116,7 @@ export default function Jobs() {
       );
       return;
     }
-    setConfirmingJob(job);   // reveal the inline confirm panel — see render below
+    setConfirmingJob(job);
   }
 
   async function confirmSetTarget(job) {
@@ -138,11 +130,6 @@ export default function Jobs() {
         job.required_skills || [], job.preferred_skills || [],
         job.salary_min || null, job.salary_max || null
       );
-      // The backend returns the FULL regenerated result (profile, skill_gap,
-      // market_data, roadmap, explanation) — this replaces the old approach
-      // of building a synthetic skill_gap client-side, which only patched
-      // profile+skill_gap and silently left Roadmap/Explainability/Tracker
-      // showing stale data for the previous target role.
       localStorage.setItem("roadmap_result", JSON.stringify(res.data));
       localStorage.removeItem("jobs");
       const gapPct = res.data?.skill_gap?.gap_percentage;
@@ -179,8 +166,7 @@ export default function Jobs() {
   if (loading) return (
     <div className="flex items-center justify-center h-72">
       <div className="text-center">
-        <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent
-                        rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="text-sm text-gray-400 font-medium">
           Matching your profile against JobStreet Malaysia...
         </p>
@@ -295,11 +281,13 @@ export default function Jobs() {
           const jobId  = String(job.job_id);
           const isSaved = savedIds.has(jobId);
           const isReplacing = replacingId === jobId;
+          const isTarget = isCurrentTarget(job);
 
           return (
             <div key={job.job_id}
               className={`bg-white rounded-2xl border transition-all overflow-hidden
-                ${isOpen ? "border-blue-200 shadow-md shadow-blue-50"
+                ${isTarget ? "border-emerald-300 shadow-md shadow-emerald-50"
+                 : isOpen ? "border-blue-200 shadow-md shadow-blue-50"
                          : "border-gray-100 shadow-sm hover:border-gray-200 hover:shadow-md"}`}>
               <div className="p-6">
                 <div className="flex items-start gap-4">
@@ -311,9 +299,20 @@ export default function Jobs() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <h3 className="font-bold text-gray-900 leading-snug">
-                          {clean(job.title)}
-                        </h3>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-bold text-gray-900 leading-snug">
+                            {clean(job.title)}
+                          </h3>
+                          {/* Badges the user's currently active target
+                              clearly, instead of showing a re-clickable
+                              "Set as Target" as if nothing had happened yet. */}
+                          {isTarget && (
+                            <span className="flex items-center gap-1 bg-emerald-100 text-emerald-700
+                                             text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">
+                              <CheckCircle2 size={11} /> Current Target
+                            </span>
+                          )}
+                        </div>
                         <p className="text-sm text-gray-500 mt-0.5">{clean(job.company)}</p>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
@@ -337,6 +336,12 @@ export default function Jobs() {
                     <div className="flex flex-wrap gap-4 mt-3 text-xs text-gray-400">
                       <span className="flex items-center gap-1"><MapPin size={12} />{clean(job.location)}</span>
                       <span className="flex items-center gap-1"><DollarSign size={12} />{salary}</span>
+                      {/* experience_required comes from job_recommender_agent.py */}
+                      {job.experience_required && job.experience_required !== "Not specified" && (
+                        <span className="flex items-center gap-1">
+                          <Clock size={12} />{job.experience_required} experience
+                        </span>
+                      )}
                     </div>
                     <div className="mt-3 h-2 bg-gray-100 rounded-full overflow-hidden">
                       <div className={`h-2 rounded-full ${matchBar(pct)}`}
@@ -373,12 +378,36 @@ export default function Jobs() {
 
               {isOpen && (
                 <div className="border-t border-gray-100 bg-gray-50 p-6">
-                  {job.description && (
-                    <p className="text-xs text-gray-500 bg-white border border-gray-200
-                                  rounded-xl p-4 mb-5 leading-relaxed">
-                      {clean(job.description).slice(0,320)}...
-                    </p>
-                  )}
+                  {job.description && (() => {
+                    const cleanedDesc = clean(job.description);
+                    const isLong = cleanedDesc.length > 320;
+                    const isExpanded = expandedDescriptions.has(jobId);
+                    const displayText = (isLong && !isExpanded)
+                      ? cleanedDesc.slice(0, 320) + "..."
+                      : cleanedDesc;
+                    return (
+                      <div className="bg-white border border-gray-200 rounded-xl p-4 mb-5">
+                        <p className="text-xs text-gray-500 leading-relaxed">
+                          {displayText}
+                        </p>
+                        {/* Full description available on demand instead of
+                            a fixed-length truncation that could cut off
+                            mid-sentence. */}
+                        {isLong && (
+                          <button
+                            onClick={() => setExpandedDescriptions(prev => {
+                              const next = new Set(prev);
+                              if (isExpanded) next.delete(jobId); else next.add(jobId);
+                              return next;
+                            })}
+                            className="text-xs font-bold text-blue-600 hover:text-blue-800
+                                       mt-2 transition-colors">
+                            {isExpanded ? "Show less" : "Show more"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                   <div className="grid grid-cols-2 gap-4 mb-5">
                     {[
                       { title:`Your Matched Skills (${job.matched_skills?.length||0})`,
@@ -412,12 +441,21 @@ export default function Jobs() {
                     </div>
                   )}
                   <div className="bg-white border-2 border-blue-200 rounded-xl p-5">
-                    {isReplacing ? (
-                      // FIX: replaces the old full-page `fixed inset-0` blur
-                      // overlay. Same message, same intent (make it clear an
-                      // update is in flight and discourage navigating away),
-                      // but scoped to the card the action was taken from
-                      // instead of blocking the whole screen.
+                    {isTarget ? (
+                      // Not re-clickable for the job that's already the active target.
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4
+                                      flex items-center gap-3">
+                        <CheckCircle2 size={20} className="text-emerald-600 flex-shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-emerald-800">
+                            This is your current target
+                          </p>
+                          <p className="text-xs text-emerald-600 mt-0.5">
+                            Your roadmap is already built around this posting.
+                          </p>
+                        </div>
+                      </div>
+                    ) : isReplacing ? (
                       <div className="bg-blue-50 border border-blue-200 rounded-xl p-4
                                       flex items-center gap-3">
                         <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600
@@ -506,7 +544,7 @@ export default function Jobs() {
       )}
 
       <p className="text-xs text-gray-400 text-center pb-2">
-        Job Recommendation Agent · JobStreet Malaysia · all-MiniLM-L6-v2
+        Job Recommendation Agent
       </p>
     </div>
   );

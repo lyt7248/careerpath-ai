@@ -23,7 +23,16 @@ export default function Roadmap() {
 
   const { profile, roadmap, market_data } = data;
   const phases      = roadmap?.roadmap || [];
-  const totalWeeks  = phases.reduce((s,p) => s+(p.estimated_weeks||0), 0);
+  // Rounded to 1 decimal place (matching the precision already used
+  // elsewhere for duration_weeks, e.g. "~19.6 weeks") to avoid
+  // floating-point artifacts from summing decimal values, with the
+  // trailing ".0" dropped for whole-number results so "12 weeks" doesn't
+  // awkwardly show "12.0".
+  const rawTotalWeeks = phases.reduce((s,p) => s+(p.estimated_weeks||0), 0);
+  const roundedTotalWeeks = Math.round(rawTotalWeeks * 10) / 10;
+  const totalWeeks = Number.isInteger(roundedTotalWeeks)
+    ? String(roundedTotalWeeks)
+    : roundedTotalWeeks.toFixed(1);
   const totalSkills = phases.reduce((s,p) => s+(p.skills_to_learn?.length||0), 0);
 
   function handleDownloadPdf() {
@@ -86,7 +95,36 @@ export default function Roadmap() {
             </div>
           ))}
         </div>
+        {/* Clarifies that the total is a straightforward sum of course
+            lengths, not a claim that every course must be finished one
+            after another before starting the next. */}
+        <p className="text-xs text-gray-400 mt-4 text-center leading-relaxed">
+          Total duration assumes courses are completed one after another.
+          Many learners study multiple phases in parallel or part-time,
+          so this is a starting estimate, not a fixed deadline.
+        </p>
       </div>
+
+      {/* For a fully generic (non-job-specific) target with a 0% skill
+          gap, every phase falls back to certification/specialisation
+          growth content rather than closing a real gap — this tells the
+          user explicitly why their roadmap starts with "Certification
+          Acquisition" instead of leaving them to wonder. Shown only when
+          every skill across every phase is tagged "growth" (no Core or
+          Advanced anywhere), i.e. a genuine full no-gap case, not just a
+          roadmap that happens to include some growth content alongside
+          real gaps. */}
+      {phases.length > 0 && phases.every(p =>
+        (p.skills_to_learn || []).every(s => (p.skill_tags?.[s] || "core") === "growth")
+      ) && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-6 py-4">
+          <p className="text-sm text-emerald-800 font-medium">
+            You already meet every required and advanced skill for this role. The phases below
+            are optional growth content, certifications, specialisation, and job-readiness skills,
+            to strengthen your profile further, not a gap you need to close.
+          </p>
+        </div>
+      )}
 
       {/* Phase cards */}
       {phases.map((phase, idx) => {
@@ -164,10 +202,46 @@ export default function Roadmap() {
                       : resources.map((r,i) => {
                           const name     = typeof r==="object" ? r.name     : r;
                           const platform = typeof r==="object" ? r.platform : "";
+                          const link     = typeof r==="object" ? r.link     : null;
+                          const score    = typeof r==="object" ? r.match_score : null;
+                          const covers   = typeof r==="object" ? r.covers_skills : null;
+                          // Confidence badge thresholds are based on a manual
+                          // relevance audit of this system's actual matches
+                          // (see FYP Chapter 5, Section 5.5): scores >= 0.75
+                          // measured ~100% precision, 0.60-0.75 ~92%, and
+                          // 0.50-0.60 ~68%. No badge is shown when score is
+                          // null (a fallback search-link resource, not a
+                          // specific matched course).
+                          const confidence = score == null ? null
+                            : score >= 0.75 ? { label: "Strong match", cls: "bg-emerald-100 text-emerald-700" }
+                            : score >= 0.60 ? { label: "Good match",   cls: "bg-blue-100 text-blue-700" }
+                            : { label: "Possible match", cls: "bg-amber-100 text-amber-700" };
                           return (
                             <div key={i} className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
-                              <p className="text-sm font-medium text-gray-800 leading-snug">{name}</p>
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="text-sm font-medium text-gray-800 leading-snug">{name}</p>
+                                {confidence && (
+                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${confidence.cls}`}>
+                                    {confidence.label}
+                                  </span>
+                                )}
+                              </div>
                               {platform && <p className="text-xs text-gray-400 mt-1">{platform}</p>}
+                              {covers && covers.length > 1 && (
+                                <p className="text-xs text-indigo-600 mt-1.5 font-medium">
+                                  Also covers: {covers.join(", ")}
+                                </p>
+                              )}
+                              {link && (
+                                <a
+                                  href={link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 mt-2 inline-flex items-center gap-1"
+                                >
+                                  View course &rarr;
+                                </a>
+                              )}
                             </div>
                           );
                         })

@@ -39,6 +39,32 @@ const SKILLS = [
   "Cybersecurity basics","Statistics",
 ];
 
+// Matches the backend's cap (analyze.py's AnalyzeRequest.experience_years,
+// Field(..., ge=0, le=50)).
+//
+// Rather than silently clamping an out-of-range value down to 50 (which
+// hides the mistake instead of surfacing it -- if someone meant to type 5
+// and fat-fingered an extra zero, auto-correcting to 50 gives no indication
+// anything was wrong at all), this validates the raw typed value and
+// returns a message to show below the input, leaving the actual value
+// exactly as typed. "Continue" is blocked while this returns non-null (see
+// canContinue below), so an invalid value can never actually be submitted,
+// without the box silently rewriting what the user typed.
+const MAX_EXPERIENCE_YEARS = 50;
+
+function validateExperienceYears(raw) {
+  // Blank is its own explicit error -- the user must type a real value,
+  // including "0" if they have no experience, rather than the box
+  // silently meaning 0 when left untouched.
+  if (raw === "" || raw === null || raw === undefined) return "Enter years of experience (0 if none).";
+  const n = Number(raw);
+  if (isNaN(n)) return "Enter a valid number.";
+  if (n < 0) return "Years of experience cannot be negative.";
+  if (!Number.isInteger(n)) return "Enter a whole number of years.";
+  if (n > MAX_EXPERIENCE_YEARS) return `Years of experience cannot exceed ${MAX_EXPERIENCE_YEARS}.`;
+  return null;
+}
+
 export default function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -63,20 +89,17 @@ export default function Onboarding() {
   const [invalidEntryDialog, setInvalidEntryDialog] = useState(null);
   const [classifying, setClassifying] = useState(false);
 
-  // FIX: custom skill/certification entry had ZERO validation beyond
-  // "non-empty and not a duplicate" — a single stray character (e.g. "a")
-  // could be added as a "skill" and would then genuinely flow into every
-  // downstream AI prompt (Roadmap Agent's "Current skills: ..." list,
-  // Skill Gap's embedding comparison, etc.), adding noise to real output.
-  // This does NOT try to validate against a fixed skill taxonomy — the
-  // whole point of "custom" entry is covering things not in the preset
-  // list — just catches accidental junk: too short, too long, or no
-  // actual letters in it at all.
+  // Catches accidental junk in custom skill/certification entries (too
+  // short, too long, or no actual letters) before they flow into
+  // downstream AI prompts (Roadmap Agent's "Current skills: ..." list,
+  // Skill Gap's embedding comparison, etc.). Does NOT validate against a
+  // fixed skill taxonomy — the whole point of "custom" entry is covering
+  // things not in the preset list.
   function validateCustomEntry(raw) {
     const s = raw.trim();
     if (!s) return "Can't be empty.";
-    if (s.length < 2) return "Too short — enter at least 2 characters.";
-    if (s.length > 60) return "Too long — keep it under 60 characters.";
+    if (s.length < 2) return "Too short, enter at least 2 characters.";
+    if (s.length > 60) return "Too long, keep it under 60 characters.";
     if (!/[a-zA-Z]/.test(s)) return "Must contain at least one letter.";
     return null;
   }
@@ -94,26 +117,17 @@ export default function Onboarding() {
     setForm(f => ({ ...f, certifications: f.certifications.filter(x => x !== c) }));
   }
 
-  // FIX: addCustomSkill/addCustomCert previously only ran validateCustomEntry
-  // (format only — length, contains a letter) before accepting the entry
-  // into whichever box the user happened to type into. Neither function had
-  // any way to tell whether "CompTIA Security+" typed into Skills, or
-  // "Python" typed into Certifications, actually belonged there — both were
-  // silently accepted. This now calls the backend's hybrid classifier
-  // (fixed pattern list first, LLM fallback only for genuinely ambiguous
-  // terms — see analyze.py's /classify-entry) and, on a mismatch, opens a
-  // confirmation dialog instead of silently accepting or silently blocking.
+  // Calls the backend's hybrid classifier (fixed pattern list first, LLM
+  // fallback only for genuinely ambiguous terms — see analyze.py's
+  // /classify-entry) to check whether an entry belongs in the box it was
+  // typed into (Skills vs Certifications), opening a confirmation dialog
+  // on a mismatch instead of silently accepting it.
   //
-  // FIX: classify-entry previously only ever answered "skill" or
-  // "certification" — it never had a way to say a term wasn't a real
-  // skill or certification AT ALL, so gibberish like "abc" was forced
-  // into whichever of the two labels the LLM guessed, then silently
-  // accepted since that guess usually matched the box it was typed into.
-  // The backend now returns a third possible `detected_category`,
-  // "invalid", surfaced here as `valid: false`. That's a genuinely
-  // different situation from a mismatch (which box does this belong in)
-  // so it gets its own dialog rather than being folded into the existing
-  // mismatch one.
+  // The classifier can also return "invalid" for terms that aren't a real
+  // skill or certification at all (e.g. gibberish like "abc"), surfaced
+  // here as `valid: false`. That's a different situation from a mismatch
+  // (which box does this belong in), so it gets its own dialog rather
+  // than being folded into the mismatch one.
   async function addEntry(rawText, category, resetInput) {
     const s = rawText.trim();
     const err = validateCustomEntry(s);
@@ -192,13 +206,14 @@ export default function Onboarding() {
                     ? parsed.target_role : f.targetRole,
       skills: Array.isArray(parsed.current_skills) && parsed.current_skills.length
                     ? parsed.current_skills : f.skills,
-      // FIX: run_profile_agent() (called during /resume/parse) DOES extract
-      // certifications from the resume text, but this handler previously
-      // never read parsed.certifications at all — so anything the resume
-      // parser found was discarded before the user ever saw it.
+      // run_profile_agent() (called during /resume/parse) extracts
+      // certifications from the resume text too, not just skills.
       certifications: Array.isArray(parsed.certifications) && parsed.certifications.length
                     ? parsed.certifications : f.certifications,
-      expYears: parsed.experience_years || f.expYears,
+      // Not rewritten/clamped here — if a resume parse produces an
+      // out-of-range value, the same validation message (shown at Step 3)
+      // catches it and blocks Continue, same as manual entry.
+      expYears: parsed.experience_years ?? f.expYears,
       education: (parsed.education && parsed.education !== "Not specified")
                     ? parsed.education : f.education,
     }));
@@ -216,7 +231,7 @@ export default function Onboarding() {
         current_role:     String(resolvedBackground || "Student"),
         current_skills:   Array.isArray(form.skills) ? form.skills : [],
         target_role:      String(form.targetRole),
-        experience_years: parseInt(form.expYears, 10) || 0,
+        experience_years: form.expYears === "" ? 0 : form.expYears,
         education:        String(form.education || resolvedBackground || ""),
         goals:            String(form.goals || `Become a ${form.targetRole}`),
         certifications:   Array.isArray(form.certifications) ? form.certifications : [],
@@ -234,10 +249,13 @@ export default function Onboarding() {
 
   const progress = ((step-1)/4)*100;
 
+  // Recomputed on every render — cheap, no need for memoization at this scale.
+  const expYearsError = validateExperienceYears(form.expYears);
+
   const canContinue = !(
     (step===1 && !(form.entryMode==="manual" || (form.entryMode==="upload" && form.resumeParsed))) ||
     (step===2 && !form.targetRole) ||
-    (step===3 && (!form.background || (form.background==="Other" && !form.otherBackgroundText.trim())))
+    (step===3 && (!form.background || (form.background==="Other" && !form.otherBackgroundText.trim()) || !!expYearsError))
   );
 
   const extraSkills = form.skills.filter(s => !SKILLS.includes(s));
@@ -397,7 +415,7 @@ export default function Onboarding() {
               {form.resumeParsed && form.parsedCurrentRole && (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-4
                                 text-xs text-blue-700 font-medium">
-                  Your resume suggests: <strong>{form.parsedCurrentRole}</strong> — pick whichever
+                  Your resume suggests: <strong>{form.parsedCurrentRole}</strong>, pick whichever
                   category below fits best.
                 </div>
               )}
@@ -433,10 +451,22 @@ export default function Onboarding() {
                   <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">
                     Years of experience
                   </label>
-                  <input type="number" min="0" max="30" value={form.expYears}
-                    onChange={e => setForm(f=>({...f, expYears:+e.target.value}))}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm
-                               focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  {/* The HTML max attribute alone doesn't block invalid
+                      input on this page (no native form submit to trigger
+                      it), so the raw typed value is kept as entered and a
+                      validation message appears below the box instead —
+                      "Continue" is blocked while it's showing (see
+                      canContinue below). */}
+                  <input type="number" min="0" max={MAX_EXPERIENCE_YEARS} value={form.expYears}
+                    onChange={e => setForm(f=>({...f, expYears: e.target.value === "" ? "" : +e.target.value}))}
+                    className={`w-full border rounded-xl px-4 py-3 text-sm
+                               focus:outline-none focus:ring-2 transition-all
+                               ${expYearsError
+                                 ? "border-rose-300 focus:ring-rose-400"
+                                 : "border-gray-200 focus:ring-blue-500"}`} />
+                  {expYearsError && (
+                    <p className="text-xs text-rose-500 font-medium mt-1.5">{expYearsError}</p>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">
@@ -467,7 +497,7 @@ export default function Onboarding() {
               {form.resumeParsed && (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-4
                                 text-xs text-blue-700 font-medium">
-                  Skills auto-extracted from your resume — tap a tag below to remove it.
+                  Skills auto-extracted from your resume, tap a tag below to remove it.
                 </div>
               )}
 
@@ -520,14 +550,11 @@ export default function Onboarding() {
                 <p className="text-xs text-rose-500 font-medium mt-1.5">{customEntryError}</p>
               )}
 
-              {/* NEW — certifications review, mirroring the skills section
-                  above. Previously certifications extracted from the resume
-                  had nowhere to be shown or edited and were discarded before
-                  they ever reached the analysis payload. */}
+              {/* Certifications review, mirroring the skills section above. */}
               <div className="mt-6 pt-6 border-t border-gray-100">
                 <p className="text-sm text-gray-500 mb-3">
                   {form.resumeParsed && form.certifications.length > 0
-                    ? "Certifications auto-extracted from your resume — tap a tag below to remove it."
+                    ? "Certifications auto-extracted from your resume, tap a tag below to remove it."
                     : "Add any certifications you already hold (optional)."}{" "}
                   <span className="font-bold text-blue-600">{form.certifications.length} added</span>
                 </p>
@@ -568,12 +595,27 @@ export default function Onboarding() {
               <h2 className="text-xl font-extrabold text-gray-900 mb-1">
                 What are your career goals?
               </h2>
-              <p className="text-sm text-gray-500 mb-6">Tell the AI what you want to achieve.</p>
+              <p className="text-sm text-gray-500 mb-6">
+                Optional, helps the AI pace your roadmap and choose what to emphasise.
+              </p>
               <textarea rows={4} value={form.goals}
                 onChange={e => setForm(f=>({...f, goals:e.target.value}))}
                 placeholder={`e.g. I want to transition into ${form.targetRole||"this role"} within 6 months...`}
                 className="w-full border border-gray-200 rounded-xl px-5 py-4 text-sm
-                           focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none mb-5" />
+                           focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
+              {/* Goals text only affects three things: a stated timeframe
+                  (adjusts roadmap pacing), a stated focus area (may
+                  influence which skills are emphasised), and skills or
+                  certifications explicitly said to already be held (added
+                  to the profile). Anything else typed here, including
+                  salary preferences, is not read by any part of the
+                  system. */}
+              <p className="text-xs text-gray-400 mt-2 mb-5 leading-relaxed">
+                Optional, mention a timeframe (e.g. "within 3 months"), a specific focus
+                area (e.g. "want to focus on cloud security"), or any skills/certifications
+                you already hold. Other requests, like salary preferences, aren't currently
+                used by the system.
+              </p>
 
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-5">
                 <p className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">
@@ -583,7 +625,7 @@ export default function Onboarding() {
                   <p>Target: <strong>{form.targetRole}</strong></p>
                   <p>Background: {form.background === "Other" && form.otherBackgroundText.trim()
                                       ? form.otherBackgroundText.trim() : form.background}</p>
-                  <p>Experience: {form.expYears} years</p>
+                  <p>Experience: {form.expYears === "" ? 0 : form.expYears} years</p>
                   <p>Skills selected: {form.skills.length}</p>
                 </div>
               </div>

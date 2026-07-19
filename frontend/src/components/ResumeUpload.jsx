@@ -62,10 +62,10 @@ export default function ResumeUpload({ onParsed, onReset, initialParsed, initial
 
   if (status === "done" && parsed) {
     const extras = parsed.current_skills?.length || 0;
-    // NEW — certifications are extracted by the same resume parse call
-    // (run_profile_agent already returns them) but were previously never
-    // shown here, only skills were. Shown read-only here for transparency;
-    // Step 5 is still where the user actually reviews/edits them.
+    // Certifications are extracted by the same resume parse call
+    // (run_profile_agent already returns them). Shown read-only here for
+    // transparency; Step 5 is still where the user actually reviews/edits
+    // them.
     const certs = parsed.certifications?.length || 0;
     return (
       <div className="border-2 border-emerald-200 bg-emerald-50 rounded-xl p-5">

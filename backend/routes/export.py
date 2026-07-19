@@ -216,7 +216,12 @@ def build_roadmap_pdf(data: dict) -> io.BytesIO:
     market_data = data.get("market_data", {}) or {}
     phases      = (data.get("roadmap", {}) or {}).get("roadmap", []) or []
 
-    total_weeks  = sum(p.get("estimated_weeks", 0) or 0 for p in phases)
+    total_weeks_raw  = sum(p.get("estimated_weeks", 0) or 0 for p in phases)
+    # Rounded to 1 decimal (trailing ".0" dropped for whole numbers) to
+    # avoid floating-point artifacts from summing decimal week values —
+    # matches the same formatting used on the Roadmap page.
+    _rounded = round(total_weeks_raw * 10) / 10
+    total_weeks = str(int(_rounded)) if _rounded == int(_rounded) else f"{_rounded:.1f}"
     total_skills = sum(len(p.get("skills_to_learn", []) or []) for p in phases)
 
     buffer = io.BytesIO()

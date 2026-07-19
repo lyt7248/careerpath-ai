@@ -1,0 +1,127 @@
+skill,course_name,match_score,url,duration_weeks,relevance_rating
+SQL,Understanding Basic SQL Syntax (Beginner),0.647,https://www.coursera.org/projects/basic-sql-syntax,,Relevant
+SQL,SQL for Data Science (Beginner),0.571,https://www.coursera.org/learn/sql-for-data-science,2.5,Relevant
+Python,Learn to Program: The Fundamentals (Beginner),0.627,https://www.coursera.org/learn/learn-to-program,8.7,Relevant
+Python,"Python Functions, Files, and Dictionaries (Beginner)",0.626,https://www.coursera.org/learn/python-functions-files-dictionaries,8.7,Relevant
+Microsoft Power BI,Getting Started with Power BI Desktop (Beginner),0.757,https://www.coursera.org/projects/power-bi-desktop,,Relevant
+Microsoft Power BI,"Extract, Transform and Load Data in Power BI (Beginner)",0.69,https://www.coursera.org/learn/extract-transform-and-load-data-in-power-bi,2.5,Relevant
+Microsoft Excel,Excel for Beginners: Introduction to Spreadsheets (Beginner),0.63,https://www.coursera.org/projects/excel-for-beginners-introduction-to-spreadsheets,,Relevant
+Microsoft Excel,Work Smarter with Microsoft Excel (Beginner),0.597,https://www.coursera.org/learn/microsoft-excel-work-smarter,8.7,Relevant
+Tableau,Data Visualization with Tableau (Beginner),0.628,https://www.coursera.org/specializations/data-visualization,19.6,Relevant
+Tableau,Tableau Business Intelligence Analyst (Beginner),0.53,https://www.coursera.org/professional-certificates/tableau-business-intelligence-analyst,19.6,Relevant
+Statistics,Introduction to Statistics (Beginner),0.761,https://www.coursera.org/learn/stanford-statistics,8.7,Relevant
+Statistics,The Power of Statistics (Advanced),0.533,https://www.coursera.org/learn/the-power-of-statistics,8.7,Relevant
+Apache Spark,Big Data (Beginner),0.611,https://www.coursera.org/specializations/big-data,19.6,Partial
+Apache Spark,"Spark, Hadoop, and Snowflake for Data Engineering (Advanced)",0.61,https://www.coursera.org/learn/spark-hadoop-snowflake-data-engineering,2.5,Relevant
+Snowflake,Search 'Snowflake' courses,,,,
+SAS,SAS Advanced Programmer (Intermediate),0.737,https://www.coursera.org/professional-certificates/sas-advanced-programmer,19.6,Relevant
+SAS,SAS Programmer (Beginner),0.655,https://www.coursera.org/professional-certificates/sas-programming,19.6,Relevant
+R,Search 'R' courses,,,,
+Machine Learning basics,IBM Introduction to Machine Learning (Intermediate),0.659,https://www.coursera.org/specializations/ibm-intro-machine-learning,19.6,Relevant
+Machine Learning basics,Fundamentals of Machine Learning for Healthcare (Beginner),0.622,https://www.coursera.org/learn/fundamental-machine-learning-healthcare,8.7,Partial
+Google Analytics,Business Analytics (Beginner),0.584,https://www.coursera.org/specializations/business-analytics,19.6,Partial
+Google Analytics,Business Analytics with Excel: Elementary to Advanced (Intermediate),0.558,https://www.coursera.org/learn/business-analytics-excel,8.7,Partial
+Java,Object Oriented Java Programming: Data Structures and Beyond (Intermediate),0.623,https://www.coursera.org/specializations/java-object-oriented,19.6,Relevant
+Java,Object Oriented Programming in Java (Beginner),0.576,https://www.coursera.org/specializations/object-oriented-programming,19.6,Relevant
+JavaScript,JavaScript for Beginners (Beginner),0.67,https://www.coursera.org/specializations/javascript-beginner,19.6,Relevant
+JavaScript,Programming with JavaScript (Beginner),0.566,https://www.coursera.org/learn/programming-with-javascript,8.7,Relevant
+Git,Introduction to Git and GitHub (Beginner),0.692,https://www.coursera.org/learn/introduction-git-github,2.5,Relevant
+Git,Getting Started with Git and GitHub (Beginner),0.574,https://www.coursera.org/learn/getting-started-with-git-and-github,2.5,Relevant
+REST APIs,Developing APIs with Google Cloud's Apigee API Platform (Intermediate),0.531,https://www.coursera.org/specializations/apigee-api-gcp,19.6,Relevant
+SQL basics,Understanding Basic SQL Syntax (Beginner),0.813,https://www.coursera.org/projects/basic-sql-syntax,,Relevant
+SQL basics,SQL for Data Science (Beginner),0.554,https://www.coursera.org/learn/sql-for-data-science,2.5,Relevant
+React,Meta React Native (Beginner),0.614,https://www.coursera.org/specializations/meta-react-native,19.6,Partial
+React,React Basics (Beginner),0.591,https://www.coursera.org/learn/react-basics,2.5,Relevant
+Node.js,Search 'Node.js' courses,,,,
+Docker,Search 'Docker' courses,,,,
+CI/CD,Search 'CI/CD' courses,,,,
+AWS basics,AWS Fundamentals (Beginner),0.712,https://www.coursera.org/specializations/aws-fundamentals,19.6,Relevant
+AWS basics,AWS Cloud Technical Essentials (Beginner),0.667,https://www.coursera.org/learn/aws-cloud-technical-essentials,8.7,Relevant
+TypeScript,Search 'TypeScript' courses,,,,
+Network Security,Connect and Protect: Networks and Network Security (Beginner),0.632,https://www.coursera.org/learn/networks-and-network-security,2.5,Relevant
+Network Security,Cyber Security Fundamentals (Beginner),0.608,https://www.coursera.org/learn/cyber-security-fundamentals,2.5,Partial
+Linux,Operating Systems and You: Becoming a Power User (Beginner),0.545,https://www.coursera.org/learn/os-power-user,8.7,Partial
+Linux,Advanced Embedded Linux Development (Intermediate),0.537,https://www.coursera.org/specializations/advanced-embedded-linux-development,8.7,Relevant
+SIEM tools,Sound the Alarm: Detection and Response (Beginner),0.737,https://www.coursera.org/learn/detection-and-response,2.5,Relevant
+SIEM tools,Google Cybersecurity (Beginner),0.545,https://www.coursera.org/professional-certificates/google-cybersecurity,19.6,Partial
+Incident Response,Search 'Incident Response' courses,,,,
+Risk Assessment,Risk Management (Beginner),0.577,https://www.coursera.org/specializations/risk-management,19.6,Relevant
+Firewalls,Microsoft Windows Defender and Firewall for Beginners (Beginner),0.646,https://www.coursera.org/projects/microsoft-windows-defender-and-firewall-for-beginners,,Relevant
+Firewalls,Connect and Protect: Networks and Network Security (Beginner),0.517,https://www.coursera.org/learn/networks-and-network-security,2.5,Partial
+Penetration Testing,Cybersecurity (Intermediate),0.602,https://www.coursera.org/specializations/cyber-security,19.6,Partial
+Digital Forensics,Introduction to Forensic Science,0.653,https://www.coursera.org/learn/forensic-science,8.7,Partial
+SOC operations,Cybersecurity Operations Fundamentals (Beginner),0.736,https://www.coursera.org/specializations/cbrops,19.6,Relevant
+SOC operations,Sound the Alarm: Detection and Response (Beginner),0.533,https://www.coursera.org/learn/detection-and-response,2.5,Relevant
+Cloud Security,Security in Google Cloud (Intermediate),0.66,https://www.coursera.org/specializations/security-google-cloud-platform,19.6,Relevant
+Cloud Security,Cloud Computing Law (Beginner),0.601,https://www.coursera.org/specializations/cloud-computing-law,8.7,Irrelevant
+Threat Intelligence,Search 'Threat Intelligence' courses,,,,
+AWS,AWS Fundamentals (Beginner),0.559,https://www.coursera.org/specializations/aws-fundamentals,19.6,Relevant
+AWS,AWS Cloud Technical Essentials (Beginner),0.556,https://www.coursera.org/learn/aws-cloud-technical-essentials,8.7,Relevant
+Azure,Introduction to Microsoft Azure Cloud Services (Beginner),0.678,https://www.coursera.org/learn/microsoft-azure-cloud-services,2.5,Relevant
+Azure,Microsoft Azure Fundamentals AZ-900 Exam Prep (Beginner),0.605,https://www.coursera.org/specializations/microsoft-azure-fundamentals-az-900,19.6,Relevant
+Networking basics,The Bits and Bytes of Computer Networking (Beginner),0.541,https://www.coursera.org/learn/computer-networking,8.7,Relevant
+Infrastructure as Code,Search 'Infrastructure as Code' courses,,,,
+Kubernetes,Cloud-Native Development with OpenShift and Kubernetes (Intermediate),0.596,https://www.coursera.org/specializations/cloud-native-development-openshift-kubernetes,19.6,Relevant
+Kubernetes,Architecting with Google Kubernetes Engine (Beginner),0.53,https://www.coursera.org/specializations/architecting-google-kubernetes-engine,19.6,Relevant
+Terraform,Search 'Terraform' courses,,,,
+Serverless,Search 'Serverless' courses,,,,
+Cost optimization,Pricing Strategy Optimization (Beginner),0.509,https://www.coursera.org/specializations/uva-darden-bcg-pricing-strategy,19.6,Partial
+Multi-cloud,Introduction to Cloud Computing (Beginner),0.573,https://www.coursera.org/learn/introduction-to-cloud,8.7,Partial
+Multi-cloud,Cloud-Native Development with OpenShift and Kubernetes (Intermediate),0.505,https://www.coursera.org/specializations/cloud-native-development-openshift-kubernetes,19.6,Partial
+Ansible,Search 'Ansible' courses,,,,
+Machine Learning,Machine Learning for All (Beginner),0.756,https://www.coursera.org/learn/uol-machine-learning-for-all,2.5,Relevant
+Machine Learning,Fundamentals of Machine Learning for Healthcare (Beginner),0.589,https://www.coursera.org/learn/fundamental-machine-learning-healthcare,8.7,Partial
+Deep Learning,Deep Neural Networks with PyTorch (Intermediate),0.671,https://www.coursera.org/learn/deep-neural-networks-with-pytorch,8.7,Relevant
+Deep Learning,Machine Learning for All (Beginner),0.557,https://www.coursera.org/learn/uol-machine-learning-for-all,2.5,Partial
+TensorFlow,"Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning (Intermediate)",0.7,https://www.coursera.org/learn/introduction-tensorflow,2.5,Relevant
+TensorFlow,Convolutional Neural Networks in TensorFlow (Intermediate),0.645,https://www.coursera.org/learn/convolutional-neural-networks-tensorflow,2.5,Relevant
+PyTorch,Deep Neural Networks with PyTorch (Intermediate),0.699,https://www.coursera.org/learn/deep-neural-networks-with-pytorch,8.7,Relevant
+LLM fine-tuning,Introduction to Large Language Models (Beginner),0.733,https://www.coursera.org/learn/introduction-to-large-language-models,2.5,Partial
+LLM fine-tuning,Generative AI with Large Language Models (Intermediate),0.592,https://www.coursera.org/learn/generative-ai-with-llms,2.5,Partial
+MLOps,MLOps | Machine Learning Operations (Advanced),0.716,https://www.coursera.org/specializations/mlops-machine-learning-duke,19.6,Relevant
+MLOps,Machine Learning Engineering for Production (MLOps) (Advanced),0.673,https://www.coursera.org/specializations/machine-learning-engineering-for-production-mlops,19.6,Relevant
+Computer Vision,Computer Vision for Engineering and Science (Intermediate),0.605,https://www.coursera.org/specializations/computer-vision,8.7,Relevant
+Computer Vision,First Principles of Computer Vision (Beginner),0.605,https://www.coursera.org/specializations/firstprinciplesofcomputervision,19.6,Relevant
+NLP,Natural Language Processing with Probabilistic Models (Intermediate),0.608,https://www.coursera.org/learn/probabilistic-models-in-nlp,2.5,Relevant
+NLP,Natural Language Processing with Sequence Models (Intermediate),0.58,https://www.coursera.org/learn/sequence-models-in-nlp,2.5,Relevant
+Model deployment,Search 'Model deployment' courses,,,,
+Hugging Face,Search 'Hugging Face' courses,,,,
+CI/CD pipelines,DevOps on AWS (Intermediate),0.548,https://www.coursera.org/specializations/aws-devops,8.7,Partial
+Bash scripting,Search 'Bash scripting' courses,,,,
+Cloud basics,Introduction to Cloud Computing (Beginner),0.668,https://www.coursera.org/learn/introduction-to-cloud,8.7,Relevant
+Cloud basics,Information Technology (IT) and Cloud Fundamentals (Beginner),0.614,https://www.coursera.org/specializations/it-cloud-fundamentals,19.6,Relevant
+Grafana,Search 'Grafana' courses,,,,
+Prometheus,Search 'Prometheus' courses,,,,
+Jenkins,Search 'Jenkins' courses,,,,
+Project planning,Project Planning (Beginner),1.0,https://www.coursera.org/learn/project-planning-1,8.7,Relevant
+Project planning,Project Planning: Putting It All Together (Beginner),0.798,https://www.coursera.org/learn/project-planning-google,8.7,Relevant
+Agile,Introduction to Agile Development and Scrum (Beginner),0.633,https://www.coursera.org/learn/agile-development-and-scrum,2.5,Relevant
+Agile,Agile Project Management (Beginner),0.627,https://www.coursera.org/learn/agile-project-management,2.5,Relevant
+Scrum,Introduction to Scrum Master Training (Beginner),0.766,https://www.coursera.org/learn/introduction-to-certified-scrum-master,8.7,Relevant
+Scrum,Scrum Master Certification (Beginner),0.679,https://www.coursera.org/specializations/learnquest-certified-scrum-master,19.6,Relevant
+Stakeholder management,Foundations of Business Intelligence (Advanced),0.541,https://www.coursera.org/learn/foundations-of-business-intelligence,2.5,Irrelevant
+Stakeholder management,Project Initiation: Starting a Successful Project (Beginner),0.512,https://www.coursera.org/learn/project-initiation-google,2.5,Partial
+Risk management,Risk Management (Beginner),0.621,https://www.coursera.org/specializations/risk-management,19.6,Relevant
+Risk management,Cybersecurity Risk Management Frameworks (Beginner),0.537,https://www.coursera.org/specializations/cybersecurity-risk-management-frameworks,19.6,Partial
+Jira,Agile with Atlassian Jira (Beginner),0.531,https://www.coursera.org/learn/agile-atlassian-jira,2.5,Relevant
+Program management,Introduction to Project Management (Beginner),0.524,https://www.coursera.org/projects/introduction-project-management,,Partial
+Change management,Removing Barriers to Change (Beginner),0.601,https://www.coursera.org/learn/removing-barriers-to-change,2.5,Relevant
+Change management,"Influencing: Storytelling, Change Management and Governance (Beginner)",0.564,https://www.coursera.org/specializations/influencing-storytelling-change-management,19.6,Relevant
+Contract management,Sales Operations/Management (Beginner),0.54,https://www.coursera.org/specializations/sales-operations,19.6,Irrelevant
+Contract management,Corporate & Commercial Law I: Contracts & Employment Law (Intermediate),0.538,https://www.coursera.org/learn/corporate-commercial-law-part1,8.7,Relevant
+Portfolio management,Investment and Portfolio Management (Beginner),0.672,https://www.coursera.org/specializations/investment-portolio-management,19.6,Relevant
+Portfolio management,Investment Management (Beginner),0.627,https://www.coursera.org/specializations/investment-management,19.6,Partial
+Resource planning,Project Planning (Beginner),0.592,https://www.coursera.org/learn/project-planning-1,8.7,Partial
+TCP/IP,Search 'TCP/IP' courses,,,,
+Routing,Search 'Routing' courses,,,,
+Switching,Search 'Switching' courses,,,,
+Cisco IOS,Search 'Cisco IOS' courses,,,,
+VPN,Search 'VPN' courses,,,,
+Network troubleshooting,Search 'Network troubleshooting' courses,,,,
+SD-WAN,Search 'SD-WAN' courses,,,,
+Network automation,Network Automation Engineering Fundamentals (Beginner),0.547,https://www.coursera.org/specializations/networkautomation,19.6,Relevant
+Cloud networking,Networking in Google Cloud (Intermediate),0.651,https://www.coursera.org/specializations/networking-google-cloud-platform,19.6,Relevant
+Cloud networking,Connect and Protect: Networks and Network Security (Beginner),0.533,https://www.coursera.org/learn/networks-and-network-security,2.5,Partial
+MPLS,Search 'MPLS' courses,,,,
+BGP,Search 'BGP' courses,,,,
+Wireshark,Wireshark for Beginners: Capture Packets (Beginner),0.792,https://www.coursera.org/projects/wireshark-for-beginners-capture-packets,,Relevant

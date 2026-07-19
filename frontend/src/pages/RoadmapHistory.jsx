@@ -40,11 +40,11 @@ function formatDate(isoStr) {
   }
 }
 
-// FIX: the backend's /restore route now returns a "skill_progress" field
-// alongside the restored roadmap — the Tracker checklist state captured
-// the last time THIS history entry's structure was active, if any was ever
+// The backend's /restore route returns a "skill_progress" field alongside
+// the restored roadmap — the Tracker checklist state captured the last
+// time this history entry's structure was active, if any was ever
 // recorded for it (see save_user_roadmap()'s archive-outgoing-progress
-// step in database.py). This helper just asks: did anything actually come
+// step in database.py). This helper asks: did anything actually come
 // back, or is this entry starting from an empty checklist? Used to pick
 // the right confirmation copy and success message below, so the UI never
 // tells the user progress "will be reset" when it's actually about to be
@@ -87,6 +87,20 @@ function HistoryCard({ entry, userId, isActive, onRestored }) {
   // (detail not loaded yet) reads as "unknown", so the copy stays neutral
   // rather than confidently claiming either outcome before it can know.
   const detailHasProgress = detail ? hasRecoveredProgress(detail.skill_progress) : null;
+
+  // Shows the specific job posting title (set via "Set as Target") when
+  // available, matching Roadmap.jsx and Dashboard.jsx, rather than just
+  // the canonical O*NET category. get_roadmap_history() (database.py)
+  // returns target_job_title directly on the summary entry so the
+  // collapsed card can show it immediately; detail?.profile?.target_job_title
+  // is a fallback in case the summary field is ever missing.
+  const displayTitle =
+    entry.target_job_title || detail?.profile?.target_job_title || entry.target_role || "Unknown Role";
+  const trackedAsRole =
+    (entry.target_job_title || detail?.profile?.target_job_title) &&
+    (entry.target_job_title || detail?.profile?.target_job_title) !== entry.target_role
+      ? entry.target_role
+      : null;
 
   async function handleRestore() {
     setRestoring(true);
@@ -137,20 +151,12 @@ function HistoryCard({ entry, userId, isActive, onRestored }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
-                {/* FIX: this always showed entry.target_role (the canonical
-                    category, e.g. "AI/ML Engineer"), even after Set as
-                    Target had made the ACTIVE roadmap track a specific job
-                    title (e.g. "Data Scientist"). Roadmap.jsx shows
-                    "Data Scientist (tracked as AI/ML Engineer)" for the
-                    same data — this card silently dropped the job-specific
-                    half once detail is loaded, showing the fuller title. */}
                 <h3 className="font-bold text-gray-900 leading-snug">
-                  {detail?.profile?.target_job_title || entry.target_role || "Unknown Role"}
+                  {displayTitle}
                 </h3>
-                {detail?.profile?.target_job_title &&
-                 detail.profile.target_job_title !== entry.target_role && (
+                {trackedAsRole && (
                   <p className="text-[11px] text-gray-400 -mt-0.5">
-                    (tracked as {entry.target_role})
+                    (tracked as {trackedAsRole})
                   </p>
                 )}
                 <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1">
@@ -234,16 +240,8 @@ function HistoryCard({ entry, userId, isActive, onRestored }) {
                   <p className="text-sm font-bold text-amber-800 mb-1">Restore this roadmap?</p>
                   <p className="text-xs text-amber-700 leading-relaxed">
                     This will replace your current active roadmap with the{" "}
-                    <strong>{detail?.profile?.target_job_title || entry.target_role}</strong> roadmap from{" "}
+                    <strong>{displayTitle}</strong> roadmap from{" "}
                     <strong>{formatDate(entry.saved_at)}</strong>.{" "}
-                    {/* FIX: this used to say Tracker progress "will be reset,
-                        since the phases and skills will change" — no longer
-                        true for every restore. If this entry captured a
-                        checklist snapshot the last time its own structure
-                        was active, that comes back instead of the Tracker
-                        starting empty. Phrasing below reflects whichever
-                        case applies once detail has loaded; before that, it
-                        stays neutral rather than guessing. */}
                     {detailHasProgress === null
                       ? "Your Roadmap Tracker will switch to whatever this version had saved, or start fresh if it never had any progress recorded."
                       : detailHasProgress

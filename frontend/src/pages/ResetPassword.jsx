@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { validateResetToken, resetPassword } from "../api/client";
-import { Lock, Eye, EyeOff, CheckCircle, AlertCircle } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { validateResetTac, resetPassword } from "../api/client";
+import { Lock, Mail, KeyRound, Eye, EyeOff, CheckCircle, AlertCircle } from "lucide-react";
 import Logo from "../components/Logo";
 
 // ── Shell is defined OUTSIDE ResetPassword so its identity is stable across
@@ -27,17 +27,22 @@ function Shell({ children }) {
   );
 }
 
+// The user navigates here directly and types both their email and the
+// 6-digit code in by hand — no link, no URL token. Structured into two
+// explicit steps: (1) verify email+code, revealing (2) the new-password
+// form only once that's confirmed valid, so the user never fills in a
+// form that's doomed to fail.
 export default function ResetPassword() {
-  const [params]     = useSearchParams();
-  const navigate     = useNavigate();
-  const token        = params.get("token") || "";
+  const navigate = useNavigate();
 
-  // token validation state
-  const [checking,   setChecking]   = useState(true);
-  const [tokenOk,    setTokenOk]    = useState(false);
-  const [tokenEmail, setTokenEmail] = useState("");
+  // Step 1 — verify email + code
+  const [step,        setStep]        = useState(1); // 1 = verify code, 2 = new password
+  const [email,       setEmail]       = useState("");
+  const [tac,         setTac]         = useState("");
+  const [verifying,   setVerifying]   = useState(false);
+  const [verifyError, setVerifyError] = useState("");
 
-  // form state
+  // Step 2 — new password form
   const [newPw,      setNewPw]      = useState("");
   const [confirmPw,  setConfirmPw]  = useState("");
   const [showNew,    setShowNew]    = useState(false);
@@ -46,24 +51,30 @@ export default function ResetPassword() {
   const [success,    setSuccess]    = useState(false);
   const [error,      setError]      = useState("");
 
-  // Validate the token on page load — shows an error immediately rather than
-  // only after the user fills in and submits the form.
-  useEffect(() => {
-    if (!token) { setChecking(false); return; }
-    validateResetToken(token)
-      .then(res => {
-        setTokenOk(true);
-        setTokenEmail(res.data?.email || "");
-      })
-      .catch(err => {
-        const detail = err.response?.data?.detail;
-        setError(typeof detail === "string" ? detail
-          : "This reset link is invalid or has expired.");
-      })
-      .finally(() => setChecking(false));
-  }, [token]);
-
   const pwMatch = newPw && confirmPw && newPw === confirmPw;
+
+  async function handleVerify(e) {
+    e.preventDefault();
+    setVerifyError("");
+    if (!email.trim()) {
+      setVerifyError("Enter the email address you requested the reset for.");
+      return;
+    }
+    if (tac.trim().length !== 6 || !/^\d{6}$/.test(tac.trim())) {
+      setVerifyError("Enter the 6-digit code exactly as it appears in the email.");
+      return;
+    }
+    setVerifying(true);
+    try {
+      await validateResetTac(email.trim(), tac.trim());
+      setStep(2);
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setVerifyError(typeof detail === "string" ? detail
+        : "This code is invalid or has expired.");
+    }
+    setVerifying(false);
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -78,22 +89,13 @@ export default function ResetPassword() {
     }
     setLoading(true);
     try {
-      await resetPassword(token, newPw);
+      await resetPassword(email.trim(), tac.trim(), newPw);
       setSuccess(true);
     } catch (err) {
       const detail = err.response?.data?.detail;
       setError(typeof detail === "string" ? detail : "Reset failed. Please try again.");
     }
     setLoading(false);
-  }
-
-  // ── Loading ───────────────────────────────────────────────────────────────
-  if (checking) {
-    return (
-      <Shell>
-        <p className="text-sm text-gray-400 text-center">Verifying reset link…</p>
-      </Shell>
-    );
   }
 
   // ── Success ───────────────────────────────────────────────────────────────
@@ -117,40 +119,95 @@ export default function ResetPassword() {
     );
   }
 
-  // ── Invalid / expired token ───────────────────────────────────────────────
-  if (!tokenOk) {
+  // ── Step 1: enter email + code ───────────────────────────────────────────
+  if (step === 1) {
     return (
       <Shell>
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center">
-          <AlertCircle className="mx-auto mb-4 text-red-400" size={40} />
-          <h2 className="text-lg font-extrabold text-gray-900 mb-2">
-            Link expired or invalid
-          </h2>
-          <p className="text-sm text-gray-500 mb-6">
-            {error || "This reset link is no longer valid. Reset links expire after 1 hour."}
-          </p>
+        <h2 className="text-2xl font-extrabold text-gray-900 mb-1">
+          Enter your reset code
+        </h2>
+        <p className="text-sm text-gray-400 mb-6">
+          Check your email for the 6-digit code we sent you. It expires in 1 hour.
+        </p>
+
+        <form onSubmit={handleVerify} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+              Email address
+            </label>
+            <div className="relative">
+              <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                className="w-full border border-gray-200 bg-white rounded-xl
+                           pl-10 pr-4 py-3 text-sm focus:outline-none
+                           focus:ring-2 focus:ring-blue-500 transition-all"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+              6-digit code
+            </label>
+            <div className="relative">
+              <KeyRound size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="000000"
+                value={tac}
+                onChange={e => setTac(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                required
+                className="w-full border border-gray-200 bg-white rounded-xl
+                           pl-10 pr-4 py-3 text-sm tracking-[0.3em] font-bold
+                           focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+              />
+            </div>
+          </div>
+
+          {verifyError && (
+            <div className="flex items-center gap-2.5 bg-red-50 border border-red-200
+                            text-red-600 text-sm rounded-xl px-4 py-3">
+              <AlertCircle size={15} className="flex-shrink-0" />
+              {verifyError}
+            </div>
+          )}
+
           <button
-            onClick={() => navigate("/login")}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl
-                       py-3 text-sm font-bold transition-colors">
-            Request a new link
+            type="submit"
+            disabled={verifying}
+            className="w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white
+                       rounded-xl py-3.5 text-sm font-bold mt-2 transition-all
+                       disabled:opacity-50 shadow-sm shadow-blue-200">
+            {verifying ? "Verifying…" : "Verify code"}
           </button>
-        </div>
+        </form>
+
+        <button
+          onClick={() => navigate("/login")}
+          className="w-full text-center text-xs text-gray-400 hover:text-gray-600
+                     transition-colors mt-5">
+          Back to Sign In
+        </button>
       </Shell>
     );
   }
 
-  // ── Reset form ────────────────────────────────────────────────────────────
+  // ── Step 2: new password form ─────────────────────────────────────────────
   return (
     <Shell>
       <h2 className="text-2xl font-extrabold text-gray-900 mb-1">
         Choose a new password
       </h2>
-      {tokenEmail && (
-        <p className="text-sm text-gray-400 mb-6">
-          for <span className="font-semibold text-gray-600">{tokenEmail}</span>
-        </p>
-      )}
+      <p className="text-sm text-gray-400 mb-6">
+        for <span className="font-semibold text-gray-600">{email}</span>
+      </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
 
@@ -180,6 +237,16 @@ export default function ResetPassword() {
               {showNew ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
+          {/* Live length feedback, matching Profile.jsx's Change Password
+              section for consistency. */}
+          {newPw && (
+            <p className={`text-xs mt-1.5 font-medium
+                          ${newPw.length >= 8 ? "text-emerald-600" : "text-amber-500"}`}>
+              {newPw.length >= 8
+                ? "✓ Meets minimum length (8+)"
+                : `${8 - newPw.length} more character${8 - newPw.length !== 1 ? "s" : ""} needed`}
+            </p>
+          )}
         </div>
 
         {/* Confirm password */}
@@ -241,10 +308,10 @@ export default function ResetPassword() {
       </form>
 
       <button
-        onClick={() => navigate("/login")}
+        onClick={() => setStep(1)}
         className="w-full text-center text-xs text-gray-400 hover:text-gray-600
                    transition-colors mt-5">
-        Back to Sign In
+        Back to code entry
       </button>
     </Shell>
   );

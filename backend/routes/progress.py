@@ -1,22 +1,15 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from utils.database import (
     save_skill_progress, load_skill_progress,
     get_progress_history, save_checklist_snapshot, get_checklist_history
 )
-# FIX (KD-01): this endpoint previously had no lock at all, and a first
-# attempted fix wrapped the write in its OWN separate lock defined locally
-# in this file — which gave no real protection, since analyze.py's
-# sync-skill-completion (which also reads/writes skill_progress_json, via
-# database.py's _sync_progress_with_known_skills) used a DIFFERENT lock
-# object entirely. Both modules now import the SAME shared per-user lock,
-# so a Tracker toggle's saveProgress() call and its accompanying
-# syncSkillCompletion() call (both fired from the same click, see
-# Tracker.jsx's updateSkill()) correctly serialize against each other, not
-# just against other calls within their own module.
+# Shared per-user lock (also used by analyze.py) so a Tracker toggle's
+# saveProgress() call and its accompanying syncSkillCompletion() call
+# correctly serialize against each other.
 from utils.locks import get_user_lock
 
 router = APIRouter()
@@ -31,23 +24,35 @@ class ProgressRequest(BaseModel):
 
 @router.post("/save")
 def save_progress(req: ProgressRequest):
-    with get_user_lock(req.user_id):
-        current = load_skill_progress(req.user_id) or {}
-        for phase_idx, skills in req.progress.items():
-            current.setdefault(phase_idx, {}).update(skills)
-        save_skill_progress(req.user_id, current)
+    """
+    Saves progress under a per-user lock, with a controlled failure
+    path if the save itself fails (e.g. a locked/corrupted SQLite file
+    or disk-full condition) rather than surfacing a raw 500.
+    """
+    try:
+        with get_user_lock(req.user_id):
+            current = load_skill_progress(req.user_id) or {}
+            for phase_idx, skills in req.progress.items():
+                current.setdefault(phase_idx, {}).update(skills)
+            save_skill_progress(req.user_id, current)
 
-        if req.total_count > 0:
-            # Recompute from the TRUE merged state, not the client's
-            # possibly-stale count (Tracker.jsx's completedNow is computed
-            # from the same potentially-stale `updated` object), so the
-            # checklist snapshot trend stays consistent with what's
-            # actually stored in skill_progress_json.
-            true_completed_count = sum(
-                1 for phase in current.values()
-                for v in phase.values() if v == "completed"
-            )
-            save_checklist_snapshot(req.user_id, true_completed_count, req.total_count)
+            if req.total_count > 0:
+                # Recomputed from the merged state rather than the client's
+                # possibly-stale count, so the checklist snapshot trend stays
+                # consistent with what's actually stored.
+                true_completed_count = sum(
+                    1 for phase in current.values()
+                    for v in phase.values() if v == "completed"
+                )
+                save_checklist_snapshot(req.user_id, true_completed_count, req.total_count)
+    except Exception as e:
+        # Fails closed with a clean, controlled message rather than an
+        # unhandled crash. The lock releases itself via its own __exit__
+        # regardless of how the `with` block exits.
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to save progress: {type(e).__name__}: {str(e)}"
+        )
 
     return {"status": "saved"}
 

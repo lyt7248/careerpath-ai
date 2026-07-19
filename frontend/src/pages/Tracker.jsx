@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveProgress, loadProgress, getChecklistHistory, syncSkillCompletion, notifyMilestoneComplete } from "../api/client";
 import { Circle, Loader2, CheckCircle2, ChevronDown, TrendingUp, Sparkles } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 const STATUS = {
   not_started: { label:"Not Started", Icon:Circle,       color:"text-gray-400" },
@@ -9,15 +10,38 @@ const STATUS = {
   completed:    { label:"Completed",   Icon:CheckCircle2, color:"text-emerald-500" },
 };
 
+// Custom tooltip matching the app's existing card style (white, rounded,
+// bordered) rather than recharts' default plain box.
+function ChartTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  const dt = new Date(p.snapshot_at);
+  return (
+    <div className="bg-white border border-gray-100 shadow-lg rounded-xl px-4 py-3">
+      <p className="text-xs font-bold text-gray-900">
+        {dt.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" })}
+        {" · "}
+        {dt.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" })}
+      </p>
+      <p className="text-sm font-extrabold text-blue-600 mt-1">
+        {p.completion_percentage}% complete
+      </p>
+      <p className="text-xs text-gray-400 mt-0.5">
+        {p.completed_count}/{p.total_count} skills
+      </p>
+    </div>
+  );
+}
+
 export default function Tracker() {
   const navigate = useNavigate();
   const [data,     setData]     = useState(null);
   const [progress, setProgress] = useState({});
-  // FIX: previously the dropdown updated instantly (optimistic UI) with
-  // zero indication that saveProgress()/syncSkillCompletion() were still
-  // running in the background — those calls include an explainability
-  // regeneration (a GPT-4o-mini call), so they're not instant. Track which
-  // specific row is mid-request and show a small inline spinner for it.
+  // Tracks which specific row is mid-request (saveProgress()/
+  // syncSkillCompletion() include an explainability regeneration —
+  // a GPT-4o-mini call — so they're not instant) and shows a small
+  // inline spinner for it, rather than updating the dropdown instantly
+  // with no indication a save is still in flight.
   const [syncingKeys, setSyncingKeys] = useState(new Set());
   const [history,  setHistory]  = useState([]);
   const [syncMsg,  setSyncMsg]  = useState("");
@@ -44,23 +68,17 @@ export default function Tracker() {
     const totalNow = phasesNow.reduce((s,p) => s+(p.skills_to_learn||[]).length, 0);
     const completedNow = Object.values(updated).reduce(
       (s,ph) => s + Object.values(ph).filter(v=>v==="completed").length, 0);
-
-    // Only log a chart point on a genuine NEW completion (same trigger as
-    // the profile-sync below) — not on every toggle. Logging every status
-    // change (including un-completing something, or switching to
-    // "In Progress") turns the trend into noise from normal testing/use,
-    // since each point would just reflect whatever the state happened to
-    // be at that click, not real forward progress.
-    //
-    // Additionally guard against re-completing the SAME skill after
-    // un-completing it (or completing a different skill that doesn't
-    // actually raise the running total past where it already was) — without
-    // this, the optimistic local chart could add a point that the backend's
-    // own monotonic guard would correctly reject, leaving local state
-    // showing more points than what's actually persisted.
     const isNewCompletion = status === "completed" && !wasCompleted;
-    const lastLoggedCount = history.length > 0 ? history[history.length - 1].completed_count : -1;
-    if (isNewCompletion && totalNow > 0 && completedNow > lastLoggedCount) {
+
+    // Logs a chart point whenever the completed count actually changes,
+    // in either direction — so un-completing a skill shows up as a real
+    // dip in the trend, matching the backend's own guard in
+    // save_checklist_snapshot(). A toggle that doesn't change the count
+    // at all (e.g. switching to "In Progress") is still skipped, so the
+    // trend reflects real state changes rather than every click.
+    const lastLoggedCount = history.length > 0 ? history[history.length - 1].completed_count : null;
+    const completedCountChanged = totalNow > 0 && completedNow !== lastLoggedCount;
+    if (completedCountChanged) {
       const pct = Math.round((completedNow/totalNow)*100);
       setHistory(h => [...h, {
         completed_count: completedNow, total_count: totalNow,
@@ -155,16 +173,33 @@ export default function Tracker() {
   const { profile, skill_gap, market_data, roadmap } = data;
   const phases = roadmap?.roadmap || [];
   const totalSkills = phases.reduce((s,p) => s+(p.skills_to_learn||[]).length, 0);
+
+  // Multiple snapshots can land on the same calendar day (e.g. several
+  // skills ticked off in one sitting) — a day-only label would then repeat
+  // across points with no way to tell them apart on the X-axis. If that's
+  // the case anywhere in the series, every point shows date + time instead,
+  // for one consistent label format across the whole chart.
+  const dayLabel = iso => new Date(iso).toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+  const timeLabel = iso => new Date(iso).toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+  const dayCounts = {};
+  history.forEach(h => { const d = dayLabel(h.snapshot_at); dayCounts[d] = (dayCounts[d]||0) + 1; });
+  const hasSameDayDuplicates = Object.values(dayCounts).some(c => c > 1);
+  const chartData = history.map(h => ({
+    ...h,
+    dateLabel: hasSameDayDuplicates
+      ? `${dayLabel(h.snapshot_at)} ${timeLabel(h.snapshot_at)}`
+      : dayLabel(h.snapshot_at),
+  }));
+
   const completedTotal = Object.values(progress).reduce(
     (s,ph) => s + Object.values(ph).filter(v=>v==="completed").length, 0);
   const overallPct = totalSkills > 0 ? Math.round(completedTotal/totalSkills*100) : 0;
 
   return (
     <div className="space-y-6">
-      {/* FIX: the inline spinner next to a skill row was too easy to miss
-          (13px icon buried in a long list). This floating toast is the
-          primary, hard-to-miss indicator that a save is happening —
-          the inline spinner stays too, but as a secondary detail. */}
+      {/* Floating toast is the primary, hard-to-miss indicator that a save
+          is happening — the inline spinner next to each row (small, easy
+          to miss in a long list) stays too, as a secondary detail. */}
       {syncingKeys.size > 0 && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5
                         bg-gray-900 text-white text-sm font-semibold
@@ -226,12 +261,19 @@ export default function Tracker() {
 
       {/* Roadmap Progress Timeline */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <div className="flex items-center gap-2 mb-1">
-          <TrendingUp size={16} className="text-blue-500 flex-shrink-0" />
-          <h3 className="font-bold text-gray-900 text-base">Progress Timeline</h3>
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-2">
+            <TrendingUp size={16} className="text-blue-500 flex-shrink-0" />
+            <h3 className="font-bold text-gray-900 text-base">Progress Timeline</h3>
+          </div>
+          {history.length > 0 && (
+            <span className="text-2xl font-extrabold text-blue-600 leading-none">
+              {history[history.length - 1].completion_percentage}%
+            </span>
+          )}
         </div>
         <p className="text-sm text-gray-400 mb-5">
-          A new entry every time you tick a skill off below
+          A new point every time you tick a skill off below
         </p>
 
         {history.length === 0 ? (
@@ -242,52 +284,32 @@ export default function Tracker() {
             </p>
           </div>
         ) : (
-          <div className="relative pl-2">
-            {/* Connecting line */}
-            <div className="absolute left-[19px] top-2 bottom-2 w-px bg-gray-200" />
-
-            <div className="space-y-5">
-              {[...history].reverse().map((h, idx) => {
-                const isLatest = idx === 0;
-                const prev = history[history.length - 2 - idx]; // entry just before this one, chronologically
-                const delta = prev ? h.completed_count - prev.completed_count : h.completed_count;
-                const dt = new Date(h.snapshot_at);
-                const dateLabel = dt.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
-                const timeLabel = dt.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
-
-                return (
-                  <div key={h.snapshot_at + idx} className="relative flex items-start gap-4">
-                    <div className={`relative z-10 w-3.5 h-3.5 rounded-full border-2 border-white
-                                     flex-shrink-0 mt-1.5
-                                     ${isLatest ? "bg-emerald-500 ring-4 ring-emerald-100" : "bg-blue-400"}`} />
-                    <div className={`flex-1 rounded-xl border p-4
-                                     ${isLatest ? "border-emerald-200 bg-emerald-50" : "border-gray-100 bg-gray-50"}`}>
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <div className="flex items-center gap-3">
-                          <span className={`text-2xl font-extrabold leading-none
-                                           ${isLatest ? "text-emerald-700" : "text-gray-800"}`}>
-                            {h.completion_percentage}%
-                          </span>
-                          <span className="text-sm text-gray-500 font-medium">
-                            {h.completed_count}/{h.total_count} skills complete
-                          </span>
-                          {delta > 0 && (
-                            <span className="text-xs font-bold text-emerald-600 bg-emerald-100
-                                             px-2 py-0.5 rounded-full">
-                              +{delta} skill{delta===1?"":"s"}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-xs text-gray-400 font-medium whitespace-nowrap">
-                          {dateLabel} · {timeLabel}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+          <>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData}
+                  margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
+                  <CartesianGrid stroke="#f3f4f6" vertical={false} />
+                  <XAxis dataKey="dateLabel" tick={{ fontSize: 11, fill: "#9ca3af" }}
+                    axisLine={{ stroke: "#f3f4f6" }} tickLine={false} />
+                  <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]}
+                    tickFormatter={v => `${v}%`}
+                    tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false}
+                    width={40} />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Line type="monotone" dataKey="completion_percentage"
+                    stroke="#2563eb" strokeWidth={2.5}
+                    dot={{ r: 4, fill: "#2563eb", strokeWidth: 0 }}
+                    activeDot={{ r: 6 }} />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
-          </div>
+            {history.length === 1 && (
+              <p className="text-xs text-gray-400 text-center mt-2">
+                Complete more skills to see a trend line form.
+              </p>
+            )}
+          </>
         )}
       </div>
 
@@ -377,10 +399,41 @@ export default function Tracker() {
                       {phase.resources.map((r,i) => {
                         const name     = typeof r==="object" ? r.name     : r;
                         const platform = typeof r==="object" ? r.platform : "";
+                        const link     = typeof r==="object" ? r.link     : null;
+                        const score    = typeof r==="object" ? r.match_score : null;
+                        const covers   = typeof r==="object" ? r.covers_skills : null;
+                        // Same confidence bands as Roadmap.jsx, based on the
+                        // real precision-by-score-band audit (FYP Ch5, 5.5).
+                        const confidence = score == null ? null
+                          : score >= 0.75 ? { label: "Strong match", cls: "bg-emerald-100 text-emerald-700" }
+                          : score >= 0.60 ? { label: "Good match",   cls: "bg-blue-100 text-blue-700" }
+                          : { label: "Possible match", cls: "bg-amber-100 text-amber-700" };
                         return (
                           <div key={i} className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
-                            <p className="text-sm font-medium text-gray-800 leading-snug">{name}</p>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-sm font-medium text-gray-800 leading-snug">{name}</p>
+                              {confidence && (
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${confidence.cls}`}>
+                                  {confidence.label}
+                                </span>
+                              )}
+                            </div>
                             {platform && <p className="text-xs text-gray-400 mt-1">{platform}</p>}
+                            {covers && covers.length > 1 && (
+                              <p className="text-xs text-indigo-600 mt-1.5 font-medium">
+                                Also covers: {covers.join(", ")}
+                              </p>
+                            )}
+                            {link && (
+                              <a
+                                href={link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs font-semibold text-blue-600 hover:text-blue-800 mt-2 inline-flex items-center gap-1"
+                              >
+                                View course &rarr;
+                              </a>
+                            )}
                           </div>
                         );
                       })}

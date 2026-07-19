@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { login as loginApi, register, loadRoadmap, forgotPassword } from "../api/client";
 import {
-  User, Mail, Lock, AlertCircle, CheckCircle,
+  User, Mail, Lock, AlertCircle, CheckCircle, Eye, EyeOff,
   UserCheck, Target, BarChart2, Map, Search, Briefcase, Bot, ArrowLeft
 } from "lucide-react";
 import Logo from "../components/Logo";
@@ -21,6 +21,7 @@ export default function Login() {
   const navigate  = useNavigate();
   const [mode,    setMode]    = useState("login");
   const [form,    setForm]    = useState({ name:"", email:"", password:"" });
+  const [showPassword, setShowPassword] = useState(false);
   const [error,   setError]   = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -33,10 +34,8 @@ export default function Login() {
   // ── Login / Register handler ────────────────────────────────────────────
   async function handleSubmit(e) {
     e.preventDefault();
-    // FIX: registration had no password length guard at all, frontend or
-    // backend — a 1-character password went through silently. Backend now
-    // enforces 8 characters (see auth.py); mirrored here for an immediate
-    // hint instead of a round-trip.
+    // Mirrors the backend's 8-character minimum (auth.py) for an
+    // immediate hint instead of a round-trip.
     if (mode === "register" && form.password.length < 8) {
       setError("Password must be at least 8 characters."); return;
     }
@@ -84,6 +83,7 @@ export default function Login() {
     setMode(next);
     setError(""); setFpError(""); setFpSent(false);
     setForm({ name:"", email:"", password:"" });
+    setShowPassword(false);
     setFpEmail("");
   }
 
@@ -150,7 +150,7 @@ export default function Login() {
               Forgot password?
             </h2>
             <p className="text-sm text-gray-400 mb-8">
-              Enter your registered email and we will send a reset link valid for 1 hour.
+              Enter your registered email and we will send a 6-digit code valid for 1 hour.
             </p>
 
             {fpSent ? (
@@ -159,12 +159,19 @@ export default function Login() {
                 <CheckCircle className="mx-auto mb-3 text-emerald-500" size={36} />
                 <p className="text-sm font-semibold text-emerald-800 mb-1">Check your inbox</p>
                 <p className="text-xs text-emerald-700 leading-relaxed">
-                  If <strong>{fpEmail}</strong> is registered, you will receive a reset
-                  link shortly. Check your spam folder if it does not arrive within a minute.
+                  If <strong>{fpEmail}</strong> is registered, you will receive a 6-digit
+                  code shortly. Check your spam folder if it does not arrive within a minute.
                 </p>
-                <button onClick={() => switchMode("login")}
+                {/* A TAC has no link to click, so this button is how the
+                    user reaches the page to type the code in. */}
+                <button onClick={() => navigate("/reset-password")}
                   className="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl
                              py-3 text-sm font-bold transition-colors">
+                  Enter my code
+                </button>
+                <button onClick={() => switchMode("login")}
+                  className="mt-2.5 w-full text-xs font-semibold text-gray-400
+                             hover:text-gray-600 transition-colors py-2">
                   Back to Sign In
                 </button>
               </div>
@@ -202,7 +209,7 @@ export default function Login() {
                   className="w-full bg-blue-600 hover:bg-blue-700 active:scale-95
                              text-white rounded-xl py-3.5 text-sm font-bold
                              transition-all disabled:opacity-50 shadow-sm shadow-blue-200 mt-2">
-                  {fpLoading ? "Sending…" : "Send reset link"}
+                  {fpLoading ? "Sending…" : "Send reset code"}
                 </button>
               </form>
             )}
@@ -278,17 +285,24 @@ export default function Login() {
               </div>
               <div className="relative">
                 <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input type="password"
+                <input type={showPassword ? "text" : "password"}
                   placeholder={mode === "register" ? "At least 8 characters" : "••••••••"}
                   value={form.password}
                   onChange={e => setForm({...form, password: e.target.value})} required
                   className="w-full border border-gray-200 bg-white rounded-xl
-                             pl-10 pr-4 py-3 text-sm focus:outline-none
+                             pl-10 pr-12 py-3 text-sm focus:outline-none
                              focus:ring-2 focus:ring-blue-500 transition-all" />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => setShowPassword(v => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400
+                             hover:text-gray-600 transition-colors p-1">
+                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
               </div>
-              {/* FIX: registration had no live length feedback at all — only
-                  found out it was too short after submitting. Same pattern
-                  Profile.jsx's Change Password section already uses. */}
+              {/* Live length feedback, same pattern as Profile.jsx's
+                  Change Password section. */}
               {mode === "register" && form.password && (
                 <p className={`text-xs mt-1.5 font-medium
                               ${form.password.length >= 8 ? "text-emerald-600" : "text-amber-500"}`}>

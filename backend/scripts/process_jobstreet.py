@@ -326,7 +326,12 @@ def preprocess():
             "salary_max": int(row['salary_max']) if pd.notna(row['salary_max']) else None,
             "required_skills": skills,
             "preferred_skills": [],
-            "description": row['descriptions'][:800],
+            # Full description kept here (not truncated) since this dataset
+            # file is generated once, not per request — any display-length
+            # truncation should happen at the API/display layer instead
+            # (job_recommender_agent.py / Jobs.jsx's "Show more" toggle),
+            # where it can be changed without re-running this pipeline.
+            "description": row['descriptions'],
             "role_category": row['role_category'],
             "listing_date": row.get('listingDate', ''),
             "source": "JobStreet Malaysia"

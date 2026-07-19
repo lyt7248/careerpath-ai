@@ -77,20 +77,17 @@ export default function UpdateGoals() {
   const existingProfile = cached.profile || {};
 
   const [roles, setRoles] = useState(FALLBACK_ROLES);
-  // NEW — this dropdown is now the single authoritative source of target
-  // role on this page (see submit() below). Previously the only way to
-  // change target role here was via a resume upload the LLM had to guess a
-  // role from, with the career goals text doing nothing at all despite
-  // reading like it should. A validated <select> can't ever produce an
-  // unsupported value, so no separate backend check is needed for it.
+  // Single authoritative source of target role on this page (see submit()
+  // below) — a validated <select> can't ever produce an unsupported
+  // value, so no separate backend check is needed for it.
   const [targetRole, setTargetRole] = useState(existingProfile.target_role || FALLBACK_ROLES[0]);
   const [parsedProfile, setParsedProfile] = useState(null);
   const [goals, setGoals] = useState(existingProfile.goals || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  // NEW — see submit() below: confirms whether the target role actually
-  // changed or stayed the same, since this page previously redirected
-  // silently either way with zero feedback on which one happened.
+  // Confirms whether the target role actually changed or stayed the same
+  // (see submit() below), so the redirect isn't silent about which
+  // happened.
   const [successMsg, setSuccessMsg] = useState("");
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
@@ -227,16 +224,10 @@ export default function UpdateGoals() {
             <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
               Refresh from resume <span className="text-gray-300">(optional)</span>
             </p>
-            {/* FIX: ResumeUpload's "Upload a different file" link only reset
-                its OWN internal display state (back to the empty drop
-                zone) — it never had a way to tell this page to forget the
-                resume it had already parsed. So a user could parse a
-                resume, change their mind and "remove" it visually, then hit
-                Update My Roadmap and have that discarded resume's data
-                (target_role, skills, etc.) go through anyway, since
-                parsedProfile below was never actually cleared. Wiring
-                onReset here closes that gap — same pattern Onboarding.jsx
-                already uses for its own resume upload. */}
+            {/* onReset clears parsedProfile so a resume the user visually
+                "removed" from ResumeUpload's own display can't still be
+                submitted — same pattern Onboarding.jsx uses for its own
+                resume upload. */}
             <ResumeUpload
               onParsed={handleResumeParsed}
               onReset={() => setParsedProfile(null)}
@@ -263,20 +254,21 @@ export default function UpdateGoals() {
                          focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
             <div className="flex items-start justify-between gap-4 mt-2">
               <p className="text-xs text-gray-400">
-                This shapes your roadmap's pacing and focus, be as specific as you like
-                about timeframes or areas you want to prioritise. It does not set your
-                target role, use the dropdown above for that.
+                Mention a timeframe (e.g. "within 3 months"), a specific focus area, or
+                any skills/certifications you already hold, this shapes your roadmap's
+                pacing and which skills get emphasised. It does not set your target role,
+                use the dropdown above for that. Other requests, like salary preferences,
+                aren't currently used by the system.
               </p>
               <span className="text-xs text-gray-300 flex-shrink-0 tabular-nums">
                 {goals.length}/{GOALS_MAX_LEN}
               </span>
             </div>
-            {/* NEW — client-side only, no LLM call: a soft heads-up when the
+            {/* Client-side only, no LLM call: a soft heads-up when the
                 goals text reads like it's naming a role, since goals can
                 never actually change target role (see submit()). Purely
                 advisory — never blocks submission, never alters what gets
-                sent, just tells you upfront rather than leaving you to
-                wonder afterwards why nothing about your target changed. */}
+                sent. */}
             {goalsMismatchWarning && (
               <div className="bg-amber-50 border border-amber-200 text-amber-700 text-xs
                               rounded-xl px-4 py-3 mt-3 leading-relaxed">

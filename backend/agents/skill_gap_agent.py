@@ -4,53 +4,16 @@ import os
 import threading
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sentence_transformers import SentenceTransformer, util
+from utils.ict_acronyms import ICT_ACRONYMS
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 SIMILARITY_THRESHOLD = 0.75
 
 _model_lock = threading.Lock()
 
-# FIX: the semantic similarity model doesn't reliably score short acronyms
-# as similar enough to their spelled-out form to clear SIMILARITY_THRESHOLD
-# — e.g. "NLP" vs "Natural Language Processing" scores below 0.75 despite
-# being the exact same skill, since a 3-letter acronym embeds with much
-# less surrounding context than its full name does. A user who typed "NLP"
-# was therefore shown a false skill gap for a skill they actually have,
-# and the roadmap tried to schedule it again as something to learn.
-# A small, fixed list of common ICT acronyms is checked for an exact
-# match (after expanding both sides to the same form) BEFORE the fuzzy
-# embedding comparison runs, so these known-equivalent pairs are never
-# left to the model's similarity score alone.
-ACRONYM_EXPANSIONS = {
-    "nlp":    "natural language processing",
-    "ml":     "machine learning",
-    "ai":     "artificial intelligence",
-    "cv":     "computer vision",
-    "llm":    "large language model",
-    "llms":   "large language models",
-    "iot":    "internet of things",
-    "ui":     "user interface",
-    "ux":     "user experience",
-    "api":    "application programming interface",
-    "os":     "operating system",
-    "siem":   "security information and event management",
-    "soc":    "security operations center",
-    "ci/cd":  "continuous integration and continuous deployment",
-    "devops": "development and operations",
-    "ar":     "augmented reality",
-    "vr":     "virtual reality",
-    "etl":    "extract transform load",
-    "crm":    "customer relationship management",
-    "saas":   "software as a service",
-    "paas":   "platform as a service",
-    "iaas":   "infrastructure as a service",
-    "qa":     "quality assurance",
-}
-
-
 def _normalize_skill_text(s: str) -> str:
     s = s.strip().lower()
-    return ACRONYM_EXPANSIONS.get(s, s)
+    return ICT_ACRONYMS.get(s, s)
 
 
 def warm_embedding_cache(texts, cache: dict):

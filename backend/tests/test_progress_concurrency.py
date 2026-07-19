@@ -43,8 +43,7 @@ def test_concurrent_progress_saves_dont_lose_an_update():
         })
         results.append(r.status_code)
 
-    # Real threads, fired together — the earlier version of this test only
-    # sent sequential calls, which doesn't actually exercise concurrency.
+    # Real threads, fired together, so the two saves genuinely overlap.
     t1 = threading.Thread(target=save_sql)
     t2 = threading.Thread(target=save_excel)
     t1.start()

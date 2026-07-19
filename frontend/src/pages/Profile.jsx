@@ -4,6 +4,50 @@ import { updateProfile, updateProfileFields, classifyEntry } from "../api/client
 import { Eye, EyeOff, Lock } from "lucide-react";
 
 // Same preset list used in Onboarding.jsx Step 5 — kept in sync manually.
+// current_role is editable here since it directly feeds background_relevance
+// (which affects both roadmap pacing and job-matching seniority, see
+// roadmap_agent.py/job_recommender_agent.py), so a wrong or stale value
+// needs to be correctable after onboarding. Matches Onboarding.jsx's list
+// exactly, so a user sees the same categories in both places.
+const BACKGROUNDS = [
+  "Computer Science / IT Student",
+  "Fresh Graduate (IT/CS)",
+  "Working Professional (IT)",
+  "Career Changer (Non-IT)",
+  "Engineer (Non-Software)",
+  "Business / Management",
+  "Other",
+];
+
+// Matches the backend's cap (analyze.py's UpdateProfileFieldsRequest,
+// Field(..., ge=0, le=50)) and the same validation approach used in
+// Onboarding.jsx -- a real message below the box, not a silent clamp,
+// so a typo (e.g. an extra zero) is surfaced rather than silently
+// rewritten to the nearest valid value.
+const MAX_EXPERIENCE_YEARS = 50;
+
+function validateExperienceYears(raw) {
+  if (raw === "" || raw === null || raw === undefined) return "Enter years of experience (0 if none).";
+  const n = Number(raw);
+  if (isNaN(n)) return "Enter a valid number.";
+  if (n < 0) return "Years of experience cannot be negative.";
+  if (!Number.isInteger(n)) return "Enter a whole number of years.";
+  if (n > MAX_EXPERIENCE_YEARS) return `Years of experience cannot exceed ${MAX_EXPERIENCE_YEARS}.`;
+  return null;
+}
+
+// Determines whether a stored current_role matches one of the fixed
+// categories, or is a custom "Other" description (e.g. free text typed at
+// Onboarding). Used so editing an existing "Other" value correctly shows
+// "Other" selected with the real text pre-filled in its own box, instead
+// of just appearing as a mystery extra dropdown option with no way to
+// then type something new.
+function splitStoredRole(storedRole) {
+  if (!storedRole) return { currentRole: "", otherRoleText: "" };
+  if (BACKGROUNDS.includes(storedRole)) return { currentRole: storedRole, otherRoleText: "" };
+  return { currentRole: "Other", otherRoleText: storedRole };
+}
+
 const SKILLS = [
   "Python","SQL","Java","JavaScript","C++","R","MATLAB","Excel",
   "Tableau","Power BI","Machine Learning","Deep Learning","TensorFlow",
@@ -27,7 +71,7 @@ export default function Profile() {
   const [editingSkills, setEditingSkills] = useState(false);
   const [savingSkills,  setSavingSkills]  = useState(false);
   const [skillsMsg,     setSkillsMsg]     = useState({ text:"", type:"" });
-  const [skillsForm,    setSkillsForm]    = useState({ skills:[], expYears:0, education:"", certifications:[] });
+  const [skillsForm,    setSkillsForm]    = useState({ currentRole:"", otherRoleText:"", skills:[], expYears:0, education:"", certifications:[] });
   const [customSkill,   setCustomSkill]   = useState("");
   const [customCert,    setCustomCert]    = useState("");
   const [customEntryError, setCustomEntryError] = useState("");
@@ -43,9 +87,8 @@ export default function Profile() {
   const [invalidEntryDialog, setInvalidEntryDialog] = useState(null);
   const [classifying, setClassifying] = useState(false);
 
-  // FIX: same gap as Onboarding.jsx — no validation beyond non-empty/non-
-  // duplicate, so a stray single character could be added as a "skill"
-  // and would then flow into every downstream AI prompt.
+  // Same validation as Onboarding.jsx — catches a stray single character
+  // before it can be added as a "skill" and flow into downstream AI prompts.
   function validateCustomEntry(raw) {
     const s = raw.trim();
     if (!s) return "Can't be empty.";
@@ -64,6 +107,7 @@ export default function Profile() {
     setData(parsed);
     setForm(f => ({ ...f, name: user.name, email: user.email }));
     setSkillsForm({
+      ...splitStoredRole(parsed.profile?.current_role),
       skills:   parsed.profile?.current_skills || [],
       expYears: parsed.profile?.experience_years ?? 0,
       education: parsed.profile?.education || "",
@@ -88,9 +132,7 @@ export default function Profile() {
     if (form.new_password && form.new_password !== form.confirm) {
       setMsg({ text:"Passwords do not match.", type:"error" }); return;
     }
-    // FIX: the "2 more characters needed" hint never actually blocked
-    // submission — a 6-character password went through silently. Guard it
-    // here too (backend now also enforces this — see database.py).
+    // Mirrors the backend's 8-character minimum (database.py).
     if (form.new_password && form.new_password.length < 8) {
       setMsg({ text:"New password must be at least 8 characters.", type:"error" }); return;
     }
@@ -100,9 +142,8 @@ export default function Profile() {
       if (form.new_password) { payload.current_password = form.current_password; payload.new_password = form.new_password; }
       const res = await updateProfile(payload);
       localStorage.setItem("user", JSON.stringify({ ...user, ...res.data }));
-      // FIX: Sidebar reads localStorage once at render time and has no way
-      // to know it changed — it stayed stale until a full reload. Sidebar.jsx
-      // now listens for this event and re-reads localStorage when it fires.
+      // Sidebar.jsx listens for this event and re-reads localStorage when
+      // it fires, since it only reads localStorage once at render time.
       window.dispatchEvent(new Event("user-updated"));
       setMsg({ text:"Profile updated successfully.", type:"success" });
       setEditing(false);
@@ -119,26 +160,17 @@ export default function Profile() {
     }));
   }
 
-  // FIX: addCustomSkill/addCustomCert previously only ran validateCustomEntry
-  // (format only) before accepting the entry into whichever box the user
-  // happened to type into — neither had any way to tell whether "CompTIA
-  // Security+" typed into Skills, or "Python" typed into Certifications,
-  // actually belonged there. This now calls the same backend hybrid
-  // classifier Onboarding.jsx uses (fixed pattern list first, LLM fallback
-  // only for genuinely ambiguous terms — see analyze.py's
-  // /classify-entry) and, on a mismatch, opens a confirmation dialog
-  // instead of silently accepting or silently blocking.
+  // Calls the same backend hybrid classifier Onboarding.jsx uses (fixed
+  // pattern list first, LLM fallback only for genuinely ambiguous terms —
+  // see analyze.py's /classify-entry) to check whether an entry belongs
+  // in the box it was typed into (Skills vs Certifications), opening a
+  // confirmation dialog on a mismatch instead of silently accepting it.
   //
-  // FIX: classify-entry previously only ever answered "skill" or
-  // "certification" — it never had a way to say a term wasn't a real
-  // skill or certification AT ALL, so gibberish like "abc" was forced
-  // into whichever of the two labels the LLM guessed, then silently
-  // accepted since that guess usually matched the box it was typed into.
-  // The backend now returns a third possible `detected_category`,
-  // "invalid", surfaced here as `valid: false`. That's a genuinely
-  // different situation from a mismatch (which box does this belong in)
-  // so it gets its own dialog rather than being folded into the existing
-  // mismatch one.
+  // The classifier can also return "invalid" for terms that aren't a real
+  // skill or certification at all (e.g. gibberish like "abc"), surfaced
+  // here as `valid: false`. That's a different situation from a mismatch
+  // (which box does this belong in), so it gets its own dialog rather
+  // than being folded into the mismatch one.
   async function addEntry(rawText, category, resetInput) {
     const s = rawText.trim();
     const err = validateCustomEntry(s);
@@ -162,9 +194,9 @@ export default function Profile() {
         return;
       }
     } catch (e) {
-      // FIX: if the classification call itself fails (network issue, API
-      // down), don't block the user from adding their entry — fall
-      // through and add it as originally intended, same fail-open
+      // Fails open: if the classification call itself fails (network
+      // issue, API down), don't block the user from adding their entry —
+      // fall through and add it as originally intended, same fail-open
       // behaviour as the backend's own LLM-fallback failure case.
       console.warn("classify-entry request failed, adding without check:", e);
     }
@@ -216,6 +248,7 @@ export default function Profile() {
 
   function cancelSkillsEdit() {
     setSkillsForm({
+      ...splitStoredRole(data.profile?.current_role),
       skills:   data.profile?.current_skills || [],
       expYears: data.profile?.experience_years ?? 0,
       education: data.profile?.education || "",
@@ -228,10 +261,14 @@ export default function Profile() {
   async function saveSkillsEdit() {
     setSavingSkills(true); setSkillsMsg({ text:"", type:"" });
     try {
+      const resolvedRole = (skillsForm.currentRole === "Other" && skillsForm.otherRoleText.trim())
+        ? skillsForm.otherRoleText.trim()
+        : skillsForm.currentRole;
       const res = await updateProfileFields({
         user_id:          user.user_id,
+        current_role:     resolvedRole,
         current_skills:   skillsForm.skills,
-        experience_years: parseInt(skillsForm.expYears, 10) || 0,
+        experience_years: skillsForm.expYears === "" ? 0 : skillsForm.expYears,
         education:        skillsForm.education,
         certifications:   skillsForm.certifications,
       });
@@ -246,13 +283,11 @@ export default function Profile() {
     setSavingSkills(false);
   }
 
-  // NOTE: previously this cleared roadmap_result/jobs from localStorage BEFORE
-  // navigating to /onboarding. That meant if the user backed out of onboarding
-  // (or just landed back on /profile), Profile.jsx's own useEffect above found
-  // no cached roadmap_result and immediately bounced them back to /onboarding —
-  // a dead end with no way back. We no longer clear anything here; Onboarding's
-  // submit() already overwrites roadmap_result in localStorage once a NEW
-  // analysis succeeds, so the old one stays valid as a fallback until then.
+  // Doesn't clear roadmap_result/jobs from localStorage before navigating —
+  // Onboarding's submit() already overwrites roadmap_result once a new
+  // analysis succeeds, so the old one stays valid as a fallback until then,
+  // and the user isn't bounced back here with nothing cached if they back
+  // out of onboarding.
   function retake() { navigate("/update-goals"); }
 
   if (!data) return null;
@@ -261,6 +296,8 @@ export default function Profile() {
   const matchScore = 100 - (skill_gap?.gap_percentage||0);
   const cu = JSON.parse(localStorage.getItem("user") || "{}");
   const initials = cu.name?.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase() || "??";
+  // Recomputed on every render — cheap at this scale, no memoization needed.
+  const expYearsError = validateExperienceYears(skillsForm.expYears);
   const demand = (market_data?.demand_trend||"").replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 
   return (
@@ -386,6 +423,12 @@ export default function Profile() {
 
           {!editingSkills ? (
             <>
+              <div className="grid grid-cols-2 gap-3 mb-3">
+                <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                  <p className="text-xs text-gray-400 mb-1">Current Role</p>
+                  <p className="font-bold text-gray-900 text-sm truncate">{profile?.current_role || "—"}</p>
+                </div>
+              </div>
               <div className="grid grid-cols-2 gap-3 mb-5">
                 <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
                   <p className="text-xs text-gray-400 mb-1">Experience</p>
@@ -422,15 +465,55 @@ export default function Profile() {
             </>
           ) : (
             <div className="space-y-5">
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">
+                  Current role
+                </label>
+                <select value={skillsForm.currentRole}
+                  onChange={e => setSkillsForm(f=>({...f, currentRole:e.target.value}))}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm
+                             focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                  <option value="" disabled>Select your current background...</option>
+                  {BACKGROUNDS.map(bg => (
+                    <option key={bg} value={bg}>{bg}</option>
+                  ))}
+                </select>
+                {/* Follow-up text box for "Other", matching Onboarding.jsx's
+                    equivalent field. Pre-fills with the existing custom
+                    text when editing a profile that already has one (see
+                    splitStoredRole above), rather than showing it blank. */}
+                {skillsForm.currentRole === "Other" && (
+                  <input type="text" value={skillsForm.otherRoleText}
+                    onChange={e => setSkillsForm(f=>({...f, otherRoleText:e.target.value}))}
+                    placeholder="e.g. Freelance graphic designer transitioning into tech"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm mt-2
+                               focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                )}
+                <p className="text-xs text-gray-400 mt-1.5">
+                  Affects roadmap pacing and job-match seniority, update this if your
+                  background has genuinely changed since you last set it.
+                </p>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">
                     Years of experience
                   </label>
-                  <input type="number" min="0" max="30" value={skillsForm.expYears}
-                    onChange={e => setSkillsForm(f=>({...f, expYears:+e.target.value}))}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm
-                               focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  {/* The HTML max attribute alone doesn't block invalid
+                      input on this page (no native form submit to trigger
+                      it), so a real validation message appears below the
+                      box instead, and Save is disabled while it's showing. */}
+                  <input type="number" min="0" max={MAX_EXPERIENCE_YEARS} value={skillsForm.expYears}
+                    onChange={e => setSkillsForm(f=>({...f, expYears: e.target.value === "" ? "" : +e.target.value}))}
+                    className={`w-full border rounded-xl px-4 py-3 text-sm
+                               focus:outline-none focus:ring-2 transition-all
+                               ${expYearsError
+                                 ? "border-rose-300 focus:ring-rose-400"
+                                 : "border-gray-200 focus:ring-blue-500"}`} />
+                  {expYearsError && (
+                    <p className="text-xs text-rose-500 font-medium mt-1.5">{expYearsError}</p>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">
@@ -528,7 +611,7 @@ export default function Profile() {
                 )}
               </div>
 
-              <button onClick={saveSkillsEdit} disabled={savingSkills}
+              <button onClick={saveSkillsEdit} disabled={savingSkills || !!expYearsError}
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-3
                            text-sm font-bold transition-colors disabled:opacity-50">
                 {savingSkills ? "Recalculating roadmap..." : "Save & Recalculate"}

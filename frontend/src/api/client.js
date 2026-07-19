@@ -83,10 +83,17 @@ export const getRoadmapHistory      = (userId)               => API.get(`/analyz
 export const getRoadmapHistoryEntry = (userId, historyId)    => API.get(`/analyze/history/${userId}/${historyId}`);
 export const restoreFromHistory     = (userId, historyId)    => API.post(`/analyze/history/${userId}/${historyId}/restore`);
 
-// NEW — Forgot / Reset password
+// Forgot / Reset password
+//
+// The backend emails a 6-digit TAC rather than a reset link (see auth.py,
+// database.py's create_reset_tac/validate_reset_tac/use_reset_tac), so
+// both functions below take email+tac together, matching the request
+// bodies. validateResetTac is a POST (request body) rather than a GET
+// with a query param, since the user types both fields in by hand —
+// there's no URL to read a parameter from.
 export const forgotPassword = (email) =>
   API.post("/auth/forgot-password", { email });
-export const resetPassword = (token, new_password) =>
-  API.post("/auth/reset-password", { token, new_password });
-export const validateResetToken = (token) =>
-  API.get(`/auth/reset-password/validate?token=${encodeURIComponent(token)}`);
+export const resetPassword = (email, tac, new_password) =>
+  API.post("/auth/reset-password", { email, tac, new_password });
+export const validateResetTac = (email, tac) =>
+  API.post("/auth/reset-password/validate", { email, tac });

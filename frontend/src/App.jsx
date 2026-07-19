@@ -23,13 +23,10 @@ function RequireAuth({ children }) {
 function RequireAdmin({ children }) {
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) return <Navigate to="/login" replace />;
-  // FIX: this used to redirect to "/admin" — the exact same route
-  // RequireAdmin itself guards. A non-admin landing here never actually
-  // went anywhere: React just re-rendered this same check against the same
-  // URL, so the route rendered nothing instead of bouncing to somewhere
-  // useful. UserLayout's mirror-image check below already does this
-  // correctly (admins get sent to "/admin"); this makes RequireAdmin send
-  // non-admins to "/", the same way.
+  // Sends non-admins to "/", the same way UserLayout's mirror-image check
+  // below sends admins to "/admin" — not back to "/admin" itself, since
+  // that's the exact route RequireAdmin guards and would just re-render
+  // this same check against the same URL rather than going anywhere.
   if (user.role !== "admin") return <Navigate to="/" replace />;
   return children;
 }

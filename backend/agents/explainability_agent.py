@@ -9,11 +9,31 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 def run_explainability_agent(profile: dict, skill_gap: dict, market_data: dict, roadmap: dict) -> dict:
     phases_summary = ""
     for phase in roadmap.get("roadmap", []):
+        # Build a short factual line per recommended course (name, real
+        # duration, key skills taught) so the prompt has concrete course
+        # evidence to reference, not just the skill/week/milestone summary.
+        course_lines = []
+        for r in phase.get("resources", []):
+            if r.get("duration_weeks") is not None:
+                bits = [f"\"{r['name']}\" (~{r['duration_weeks']} weeks)"]
+            else:
+                bits = [f"\"{r['name']}\""]
+            taught = r.get("skills") or []
+            if taught:
+                bits.append(f"teaches: {', '.join(taught[:4])}")
+            covers = r.get("covers_skills") or []
+            if len(covers) > 1:
+                bits.append(f"also covers: {', '.join(c for c in covers if c)}")
+            course_lines.append("  - " + " — ".join(bits))
+        courses_block = "\n".join(course_lines) if course_lines else "  (no specific course matched; general search suggested)"
+
         phases_summary += f"""
 Phase {phase['phase']} - {phase['phase_name']}:
   Skills: {', '.join(phase['skills_to_learn'])}
   Duration: {phase['estimated_weeks']} weeks
   Milestone: {phase['milestone']}
+  Recommended courses:
+{courses_block}
 """
 
     num_phases = len(roadmap.get("roadmap", []))
@@ -50,7 +70,14 @@ ROADMAP PHASES:
 
 Return ONLY a valid JSON object with this exact structure.
 You MUST generate a phase_explanation entry for ALL {num_phases} phases — not just phase 1.
-Base all explanations and market evidence on the retrieved market knowledge above:
+Base all explanations on the retrieved market knowledge above AND on the Recommended
+courses listed under each phase.
+REQUIRED: for any phase whose Recommended courses list a real course (not a
+"no specific course matched" placeholder), market_evidence or expected_outcome for
+that phase MUST explicitly name at least one of those courses and reference its
+real duration and/or a real skill it teaches (e.g. "the Tableau course (~19.6 weeks)
+teaches Data Visualization directly"). Only fall back to purely generic market
+statistics for phases where no specific course was matched:
 {{
   "overall_summary": "2-3 sentence plain English summary of why this roadmap was generated",
   "phase_explanations": [
@@ -101,6 +128,37 @@ Return only the JSON object. No explanation, no markdown, no code blocks.
             "trust_indicators": []
         }
 
+    # GPT doesn't reliably cite course names/durations or match the exact
+    # phase count from the prompt, so both are enforced in code instead:
+    # phase_explanations is filtered down to only phases that actually
+    # exist in the roadmap, and course_evidence is attached below directly
+    # from the roadmap's own resource data.
+    phases_by_number = {p.get("phase"): p for p in roadmap.get("roadmap", [])}
+    explanation["phase_explanations"] = [
+        phase_exp for phase_exp in explanation.get("phase_explanations", [])
+        if phase_exp.get("phase") in phases_by_number
+    ]
+
+    for phase_exp in explanation.get("phase_explanations", []):
+        phase = phases_by_number.get(phase_exp.get("phase"))
+        if not phase:
+            continue
+        evidence_lines = []
+        for r in phase.get("resources", []):
+            if not r.get("name") or r["name"].startswith("Search '"):
+                continue  # no real course matched for this skill, nothing factual to cite
+            line = f"\"{r['name']}\""
+            if r.get("duration_weeks") is not None:
+                line += f" (~{r['duration_weeks']} weeks)"
+            taught = r.get("skills") or []
+            if taught:
+                line += f", teaching {', '.join(taught[:3])}"
+            covers = r.get("covers_skills") or []
+            if len(covers) > 1:
+                line += f" (also covers {', '.join(c for c in covers if c != covers[0])})"
+            evidence_lines.append(line)
+        phase_exp["course_evidence"] = evidence_lines  # [] if only fallback resources
+
     return explanation
 
 
@@ -140,7 +198,14 @@ if __name__ == "__main__":
                 "phase": 1,
                 "phase_name": "Foundational Skills Development",
                 "skills_to_learn": ["Power BI", "Statistics", "Data Visualization"],
-                "resources": ["Coursera", "Khan Academy"],
+                "resources": [
+                    {"name": "Getting Started with Power BI Desktop (Beginner)",
+                     "duration_weeks": 8.7, "skills": ["Power BI", "Data Modeling"],
+                     "covers_skills": ["Power BI"]},
+                    {"name": "Introduction to Statistics (Beginner)",
+                     "duration_weeks": 8.7, "skills": ["Statistics", "Probability"],
+                     "covers_skills": ["Statistics", "Data Visualization"]}
+                ],
                 "estimated_weeks": 8,
                 "milestone": "Create basic data visualizations"
             },
@@ -148,7 +213,18 @@ if __name__ == "__main__":
                 "phase": 2,
                 "phase_name": "Advanced Skills and Certification",
                 "skills_to_learn": ["Tableau", "dbt", "Apache Spark", "Machine Learning basics"],
-                "resources": ["Udacity", "DataCamp"],
+                "resources": [
+                    {"name": "Data Visualization with Tableau (Beginner)",
+                     "duration_weeks": 19.6, "skills": ["Tableau", "Data Visualization"],
+                     "covers_skills": ["Tableau"]},
+                    {"name": "Search 'dbt' courses", "duration_weeks": None,
+                     "skills": [], "covers_skills": ["dbt"]},
+                    {"name": "Big Data (Beginner)", "duration_weeks": 19.6,
+                     "skills": ["Apache Spark", "Big Data"], "covers_skills": ["Apache Spark"]},
+                    {"name": "IBM Introduction to Machine Learning (Intermediate)",
+                     "duration_weeks": 19.6, "skills": ["Machine Learning"],
+                     "covers_skills": ["Machine Learning basics"]}
+                ],
                 "estimated_weeks": 12,
                 "milestone": "Complete Google Data Analytics certification"
             },
@@ -156,7 +232,10 @@ if __name__ == "__main__":
                 "phase": 3,
                 "phase_name": "Soft Skills and Job Readiness",
                 "skills_to_learn": ["Critical thinking", "Communication", "Problem solving"],
-                "resources": ["LinkedIn Learning", "Coursera"],
+                "resources": [
+                    {"name": "Search 'Critical thinking' courses", "duration_weeks": None,
+                     "skills": [], "covers_skills": ["Critical thinking", "Communication", "Problem solving"]}
+                ],
                 "estimated_weeks": 6,
                 "milestone": "Apply for Data Analyst roles"
             }

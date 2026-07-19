@@ -26,18 +26,18 @@ def run_orchestrator(user_input: str, goals: str = "") -> dict:
     # Inject the user's literal stated goals directly into the profile dict,
     # rather than relying on the Profile Agent's GPT call to re-extract it
     # from the free-text input sentence (its extraction schema doesn't
-    # capture a "goals" field at all, so it was previously silently dropped).
-    # This also means goals now get persisted as part of profile_json when
-    # the roadmap is saved, so they can be reloaded/pre-filled later.
+    # capture a "goals" field at all). This also means goals get persisted
+    # as part of profile_json when the roadmap is saved, so they can be
+    # reloaded/pre-filled later.
     profile["goals"] = goals
 
     # The goals text can mention skills/certifications the person already
     # holds (e.g. "I already have CompTIA Security+") — the main extraction
-    # above never sees this text at all, so without this, stating "I already
-    # have X" in your goals had zero effect anywhere in the system. This is
-    # additive only and deliberately conservative (see
-    # extract_held_items_from_goals's docstring) — it never removes anything,
-    # only adds genuinely-already-held items the main extraction missed.
+    # above never sees this text at all, so this is what catches "I already
+    # have X" statements in the goals box. Additive only and deliberately
+    # conservative (see extract_held_items_from_goals's docstring) — it
+    # never removes anything, only adds genuinely-already-held items the
+    # main extraction missed.
     if goals:
         held = extract_held_items_from_goals(goals)
         if held["skills"]:

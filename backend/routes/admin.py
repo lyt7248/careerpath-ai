@@ -50,24 +50,16 @@ def get_stats(admin_id: str):
     conn = get_connection()
     c    = conn.cursor()
 
-    # FIX: this used to be a plain COUNT(*) over `users`, which counted the
-    # admin account itself as a "user" — a dashboard meant to track end-user
-    # adoption shouldn't show "1 Users" when that one account is the admin.
-    # total_admins already exists as its own stat, so exclude admins here.
+    # Excludes admin accounts so the dashboard reflects end-user adoption
+    # (total_admins is tracked separately below).
     c.execute("SELECT COUNT(*) FROM users WHERE role != 'admin'")
     total_users = c.fetchone()[0]
     c.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'")
     total_admins = c.fetchone()[0]
 
-    # FIX: this used to be a plain COUNT(*) over `user_roadmaps`, with no
-    # join back to `users` at all. That meant a roadmap row belonging to a
-    # user_id that no longer exists in `users` (e.g. an account removed
-    # directly from the DB rather than through DELETE /admin/users/{id},
-    # which cascades correctly — see delete_user() below) was still counted
-    # forever as an "active" roadmap, with no account anywhere in the User
-    # Management table to explain it. Joining against `users` — and
-    # excluding admins, to match total_users above — makes this an honest
-    # count of roadmaps that actually belong to a real, current end-user.
+    # Joined against `users` (and excluding admins, to match total_users)
+    # so this only counts roadmaps that belong to a real, current end-user —
+    # not rows left behind by an account removed directly from the DB.
     c.execute("""
         SELECT COUNT(*) FROM user_roadmaps r
         JOIN users u ON u.user_id = r.user_id
@@ -145,37 +137,57 @@ def list_all_users(admin_id: str):
 
 @router.delete("/users/{user_id}")
 def delete_user(user_id: str, admin_id: str):
+    """
+    Deletes a user and every table row tied to their user_id (roadmap,
+    saved jobs, progress history, checklist history, roadmap history).
+    Wrapped in a single transaction so a failure partway through can't
+    leave the user deleted while their data remains, or vice versa.
+    """
     require_admin(admin_id)
     init_db()
     conn = get_connection()
     c    = conn.cursor()
-    c.execute("DELETE FROM user_roadmaps WHERE user_id = ?", (user_id,))
-    c.execute("DELETE FROM users WHERE user_id = ?",         (user_id,))
-    conn.commit()
-    conn.close()
+    try:
+        c.execute("DELETE FROM user_roadmaps WHERE user_id = ?", (user_id,))
+        c.execute("DELETE FROM saved_jobs WHERE user_id = ?", (user_id,))
+        c.execute("DELETE FROM progress_history WHERE user_id = ?", (user_id,))
+        c.execute("DELETE FROM checklist_progress_history WHERE user_id = ?", (user_id,))
+        c.execute("DELETE FROM roadmap_history WHERE user_id = ?", (user_id,))
+        c.execute("DELETE FROM users WHERE user_id = ?", (user_id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=f"Delete failed: {type(e).__name__}: {e}")
+    finally:
+        conn.close()
     return {"status": "deleted", "user_id": user_id}
 
 
-# NEW — one-off cleanup for roadmap rows whose user_id no longer exists in
-# `users` (see orphaned_roadmaps above). Safe to call any time: it only ever
-# deletes rows with no matching user, never touches roadmaps tied to a real
-# account. This is what actually clears the stray "1" you saw on the
-# dashboard when the account it belonged to had already been removed
-# outside of DELETE /admin/users/{user_id}.
+# One-off cleanup for rows across all user-tied tables whose user_id no
+# longer exists in `users` (see orphaned_roadmaps above). Safe to call any
+# time: it only deletes rows with no matching user, never touches data tied
+# to a real account.
 @router.post("/cleanup-orphaned-roadmaps")
 def cleanup_orphaned_roadmaps(admin_id: str):
     require_admin(admin_id)
     init_db()
     conn = get_connection()
     c    = conn.cursor()
-    c.execute("""
-        DELETE FROM user_roadmaps
-        WHERE user_id NOT IN (SELECT user_id FROM users)
-    """)
-    deleted = c.rowcount
+    deleted_counts = {}
+    for table in ("user_roadmaps", "saved_jobs", "progress_history",
+                   "checklist_progress_history", "roadmap_history"):
+        c.execute(f"""
+            DELETE FROM {table}
+            WHERE user_id NOT IN (SELECT user_id FROM users)
+        """)
+        deleted_counts[table] = c.rowcount
     conn.commit()
     conn.close()
-    return {"status": "cleaned", "deleted_count": deleted}
+    return {
+        "status": "cleaned",
+        "deleted_count": deleted_counts["user_roadmaps"],  # kept for backward compatibility
+        "deleted_counts_by_table": deleted_counts,
+    }
 
 
 # ---------- Refresh embeddings (Phase 3) ----------

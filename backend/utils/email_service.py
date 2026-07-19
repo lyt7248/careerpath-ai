@@ -14,7 +14,6 @@ SMTP_PORT      = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USER      = os.getenv("SMTP_USER", "")
 SMTP_PASSWORD  = os.getenv("SMTP_PASSWORD", "")
 SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "CareerPath AI")
-FRONTEND_URL   = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
 
 def is_email_configured() -> bool:
@@ -39,13 +38,24 @@ _LOGO_HTML = """
        style="margin-bottom:24px;">
   <tr>
     <td width="38" height="38"
-        style="width:38px;height:38px;background-color:#2563eb;
+        style="width:38px;height:38px;background-color:#e0e7ff;
                border-radius:10px;text-align:center;vertical-align:middle;">
       <span style="display:block;font-family:Arial,Helvetica,sans-serif;
-                   font-size:22px;font-weight:900;color:#ffffff;
+                   font-size:22px;font-weight:900;color:#4338ca;
                    line-height:38px;letter-spacing:-1px;">C</span>
     </td>
-    <td style="padding-left:10px;vertical-align:middle;">
+    <td width="12" style="width:12px;vertical-align:top;padding-top:2px;">
+      <!-- Sparkle accent, matching Logo.jsx's real design. #e0e7ff/#4338ca
+           are chosen to match the actual component's lighter, softer
+           palette (pale lavender background, indigo/purple toned mark) as
+           closely as a solid color can. True CSS gradients and inline SVG
+           aren't reliably supported across Gmail/Outlook/Apple Mail, so a
+           solid indigo tone and bold letter "C" stand in for the real
+           gradient stroke and bracket-shaped path. -->
+      <span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;
+                   color:#7c3aed;line-height:1;">&#10022;</span>
+    </td>
+    <td style="padding-left:6px;vertical-align:middle;">
       <span style="font-family:Arial,Helvetica,sans-serif;font-size:16px;
                    font-weight:800;color:#1f2937;">CareerPath AI</span>
     </td>
@@ -139,16 +149,23 @@ def send_milestone_email(to_email: str, to_name: str, phase_name: str,
     return _send(to_email, subject, text_body, html_body)
 
 
-def send_password_reset_email(to_email: str, token: str) -> bool:
+def send_password_reset_tac_email(to_email: str, tac: str) -> bool:
     """
-    Sends a password reset link valid for 1 hour (single-use).
-    Set FRONTEND_URL in .env for non-localhost deployments.
+    Sends a 6-digit TAC (numeric code) for password reset, valid 1 hour,
+    single-use. The user reads this code from the email and types it in
+    manually on the ResetPassword page — no link, no dependency on
+    FRONTEND_URL being a real, publicly reachable deployment.
+
+    The code is shown large and letter-spaced for easy manual reading/
+    typing, deliberately not inside a clickable button/link, since there
+    is nothing to click in this flow.
     """
-    reset_link = f"{FRONTEND_URL}/reset-password?token={token}"
-    subject    = "Reset your CareerPath AI password"
-    text_body  = (
+    subject   = "Your CareerPath AI password reset code"
+    text_body = (
         f"You requested a password reset for your CareerPath AI account.\n\n"
-        f"Reset link (valid 1 hour, single-use):\n{reset_link}\n\n"
+        f"Your one-time code (valid 1 hour, single-use):\n\n"
+        f"    {tac}\n\n"
+        f"Enter this code on the Reset Password page to choose a new password.\n\n"
         f"If you did not request this, ignore this email — "
         f"your password has not changed.\n\n"
         f"— CareerPath AI"
@@ -159,23 +176,18 @@ def send_password_reset_email(to_email: str, token: str) -> bool:
         + '<h2 style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;'
         +  'margin:0 0 12px 0;font-size:20px;">Reset your password</h2>'
         + '<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;'
-        +  'line-height:1.7;color:#4b5563;margin:0 0 24px 0;">'
+        +  'line-height:1.7;color:#4b5563;margin:0 0 20px 0;">'
         + 'We received a request to reset the password for your account. '
-        + 'Click the button below to choose a new password. '
-        + 'This link expires in <strong>1 hour</strong> and can only be used once.</p>'
+        + 'Enter the code below on the Reset Password page to choose a new password. '
+        + 'This code expires in <strong>1 hour</strong> and can only be used once.</p>'
         + '<table cellpadding="0" cellspacing="0" border="0" width="100%"'
         +  ' style="margin:0 0 24px 0;"><tr><td align="center">'
-        + f'<a href="{reset_link}"'
-        +  ' style="background-color:#2563eb;color:#ffffff;font-family:Arial,Helvetica,sans-serif;'
-        +  'font-weight:700;font-size:14px;text-decoration:none;'
-        +  'padding:14px 36px;border-radius:10px;display:inline-block;">'
-        +  'Reset password</a>'
+        + '<div style="background-color:#eff6ff;border:1px solid #bfdbfe;'
+        +  'border-radius:12px;padding:20px 32px;display:inline-block;">'
+        + f'<span style="font-family:Arial,Helvetica,sans-serif;font-size:32px;'
+        +  f'font-weight:800;color:#2563eb;letter-spacing:8px;">{tac}</span>'
+        + '</div>'
         + '</td></tr></table>'
-        + f'<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;'
-        +  'line-height:1.6;color:#6b7280;margin:0 0 16px 0;">'
-        + f'Or copy this link into your browser:<br/>'
-        + f'<a href="{reset_link}" style="color:#2563eb;word-break:break-all;">'
-        + f'{reset_link}</a></p>'
         + '<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;'
         +  'color:#9ca3af;margin:0 0 16px 0;">'
         + 'If you did not request a password reset, you can safely ignore this email.</p>'

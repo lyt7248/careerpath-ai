@@ -97,7 +97,7 @@ def init_db():
         )
     """)
 
-    # NEW — Roadmap history (view + restore). One row per genuinely new
+    # Roadmap history (view + restore). One row per genuinely new
     # roadmap structure (onboarding, Update Goals retake, Set as Target).
     # Does NOT include recommended_jobs_json — those are large and can be
     # regenerated on demand when the user visits the Jobs page.
@@ -176,13 +176,11 @@ def register_user(name: str, email: str, password: str,
 
 
 def login_user(email: str, password: str):
-    # FIXED: body now wrapped in try/except/finally, matching the pattern
-    # register_user() already uses. Previously conn.close() was only called
-    # on the success/no-match paths — a database failure during the SELECT
-    # would propagate uncaught and leak the connection.
-    # On a DB-level failure the sentinel "db_error" is returned so that
-    # auth.py's /login route can distinguish a server fault (500) from a
-    # genuine credentials mismatch (401).
+    # Wrapped in try/except/finally, matching register_user()'s pattern, so
+    # a DB-level failure during the SELECT can't leak the connection. On
+    # failure, the sentinel "db_error" is returned so auth.py's /login
+    # route can distinguish a server fault (500) from a credentials
+    # mismatch (401).
     init_db()
     conn = get_connection()
     c    = conn.cursor()
@@ -247,16 +245,12 @@ def save_user_roadmap(user_id, profile, skill_gap, market_data,
     )
     existing = c.fetchone()
 
-    # FIX: before this save wipes skill_progress_json (below), archive
-    # whatever had actually been completed onto the MOST RECENT
-    # roadmap_history row for this user — that row is the history entry for
-    # the exact roadmap structure this progress was tracked against (it was
-    # created the last time reset_progress fired, i.e. when this roadmap
-    # became active). Previously this progress was simply discarded with no
-    # snapshot anywhere, so restoring a past roadmap could never bring back
-    # what had been ticked off, even when restoring back to the very
-    # structure the progress belonged to. Restoring can now reinstate it —
-    # see restore_roadmap_from_history()/the /restore route in analyze.py.
+    # Before this save wipes skill_progress_json (below), archive whatever
+    # had actually been completed onto the most recent roadmap_history row
+    # for this user — that row is the history entry for the exact roadmap
+    # structure this progress was tracked against. This is what lets a
+    # restore reinstate it later — see restore_roadmap_from_history()/the
+    # /restore route in analyze.py.
     if reset_progress and existing and existing[1]:
         outgoing_progress_json = existing[1]
         try:
@@ -357,17 +351,11 @@ def save_user_roadmap(user_id, profile, skill_gap, market_data,
     # else keeps the MOST RECENT entry in sync rather than leaving it
     # untouched.
     #
-    # FIX: previously only reset_progress=True saves ever touched
-    # roadmap_history at all — adding a skill on the Profile page, or a
-    # Tracker skill-completion sync, recalculated the ACTIVE gap/skills
-    # correctly but left the latest history row frozen at whatever it was
-    # when that structural version was first created. That meant: restore
-    # "your current version" later and you'd silently roll back every
-    # skill you'd added since, because the history entry never knew they
-    # existed. Non-structural saves now update that same row's content in
-    # place (see sync_latest_roadmap_history below) instead of leaving it
-    # stale, while still never creating a new row for them — the "one row
-    # per genuinely new structure" invariant is unchanged.
+    # Non-structural saves update that same row's content in place (see
+    # sync_latest_roadmap_history below) rather than leaving it stale, so
+    # restoring "your current version" later reflects everything added
+    # since — while still never creating a new row for them, keeping the
+    # "one row per genuinely new structure" invariant intact.
     if reset_progress:
         try:
             save_roadmap_history(
@@ -388,12 +376,10 @@ def save_user_roadmap(user_id, profile, skill_gap, market_data,
 
 
 def _sync_progress_with_known_skills(user_id: str, profile: dict, roadmap: dict):
-    # FIX: this only ever checked current_skills, never certifications — so
-    # a certification the user already held (declared via Profile or
-    # resume-extracted, sitting in profile.certifications) was NOT
-    # auto-marked complete even when the roadmap suggested it as something
-    # to earn, since "skills_to_learn" items deliberately mix certification
-    # names in with real skills (see roadmap_agent.py) with no type tag.
+    # Checks both current_skills and certifications — "skills_to_learn"
+    # items deliberately mix certification names in with real skills (see
+    # roadmap_agent.py) with no type tag, so a held certification needs to
+    # be checked here too, not just held skills.
     known_lc = {s.lower() for s in profile.get("current_skills", []) or []}
     known_lc |= {c.lower() for c in profile.get("certifications", []) or []}
     if not known_lc:
@@ -493,12 +479,13 @@ def save_checklist_snapshot(user_id: str, completed_count: int, total_count: int
     """Called on every Tracker checklist toggle — captures roadmap
     completion progress over time, separate from the AI skill-gap history.
 
-    Only persists a new row if completed_count is a new high-water mark for
-    this user. Without this guard, toggling a skill back and forth (testing,
-    correcting a misclick, switching to "In Progress") would log a new point
-    every time, turning the trend chart into noise instead of a real record
-    of progress — this keeps the table itself as the source of truth for
-    "forward progress only," regardless of what called it or how."""
+    Persists a new row whenever completed_count actually differs from the
+    last logged value, in either direction — so un-completing a skill
+    shows up as a real dip in the trend, not just forward progress. Only
+    skips logging when the count is UNCHANGED from last time (e.g.
+    switching a skill to "In Progress", which doesn't move the completed
+    count at all), so the trend still reflects real state changes rather
+    than every single toggle regardless of effect."""
     init_db()
     conn = get_connection()
     c    = conn.cursor()
@@ -509,7 +496,7 @@ def save_checklist_snapshot(user_id: str, completed_count: int, total_count: int
         (user_id,)
     )
     last = c.fetchone()
-    if last is not None and completed_count <= last[0]:
+    if last is not None and completed_count == last[0]:
         conn.close()
         return
 
@@ -613,12 +600,7 @@ def update_user(user_id: str, name: str = None, email: str = None,
                 current_password.encode()
             ).hexdigest() != current_hash:
                 return "wrong_password"
-            # FIX: this authenticated change-password path previously had no
-            # length check at all, unlike /auth/reset-password which enforces
-            # 8 characters minimum. The frontend showed a "2 more characters
-            # needed" hint but never actually blocked submission, so a
-            # 6-character password went through silently. Mirror the same
-            # 8-character minimum enforced by use_reset_token()'s caller.
+            # Same 8-character minimum enforced by use_reset_tac()'s caller.
             if len(new_password) < 8:
                 return "password_too_short"
 
@@ -748,15 +730,9 @@ def sync_latest_roadmap_history(user_id: str, profile: dict, skill_gap: dict,
     Tracker-driven skill-completion syncs — that don't warrant a new
     history entry of their own (the roadmap STRUCTURE hasn't changed).
 
-    FIX: before this existed, only structural events (onboarding, Update
-    Goals, Set as Target, restore) ever touched roadmap_history at all. So
-    adding a skill on Profile correctly recalculated the ACTIVE gap and
-    skill list, but the latest history row kept showing the OLD gap/skills
-    from before that addition — frozen, with no idea the change ever
-    happened. Restoring "your current version" later would then silently
-    roll that addition back, since the entry it was restoring from had
-    simply never been told about it. This keeps that entry's content
-    current instead, without creating an extra row.
+    Keeps that entry's content current — without creating an extra row —
+    so restoring "your current version" later reflects any skills added
+    since the structure was created, rather than rolling them back.
 
     Deliberately does NOT touch saved_at — the entry's date should still
     represent when this roadmap STRUCTURE first came into being, not when
@@ -815,27 +791,41 @@ def get_roadmap_history(user_id: str) -> list:
     Returns summary cards for the history list page — no full JSON blobs,
     just the fields needed to render the card and decide whether to expand.
     Sorted newest first.
+
+    Also selects and parses profile_json so the summary card can show the
+    specific job title tracked via "Set as Target" (target_job_title)
+    immediately, matching Roadmap.jsx and Dashboard.jsx, rather than only
+    the generic O*NET category (target_role).
     """
     init_db()
     conn = get_connection()
     c    = conn.cursor()
     c.execute(
-        "SELECT id, target_role, gap_percentage, phases_count, saved_at "
+        "SELECT id, target_role, gap_percentage, phases_count, saved_at, profile_json "
         "FROM roadmap_history WHERE user_id = ? ORDER BY saved_at DESC",
         (user_id,)
     )
     rows = c.fetchall()
     conn.close()
-    return [
-        {
-            "id":             r[0],
-            "target_role":    r[1],
-            "gap_percentage": r[2],
-            "phases_count":   r[3],
-            "saved_at":       (r[4] or "").replace(" ", "T") + "Z" if r[4] else r[4],
-        }
-        for r in rows
-    ]
+
+    results = []
+    for r in rows:
+        target_job_title = None
+        try:
+            profile = json.loads(r[5] or "{}")
+            target_job_title = profile.get("target_job_title")
+        except (json.JSONDecodeError, TypeError):
+            pass  # older row, or malformed profile_json -- fall back below
+
+        results.append({
+            "id":                r[0],
+            "target_role":       r[1],
+            "target_job_title":  target_job_title,  # None if never set via "Set as Target"
+            "gap_percentage":    r[2],
+            "phases_count":      r[3],
+            "saved_at":          (r[4] or "").replace(" ", "T") + "Z" if r[4] else r[4],
+        })
+    return results
 
 
 def get_roadmap_history_entry(history_id: int, user_id: str) -> dict:
@@ -964,63 +954,104 @@ def delete_saved_job(user_id: str, job_id: str):
     return True
 
 
-# ---------- Password Reset Tokens ----------
+# ---------- Forgot Password (temporary password) ----------
+#
+# Sends a TAC (numeric code) the user reads from the email and types in
+# manually on the ResetPassword page, rather than a reset link — this has
+# no dependency on FRONTEND_URL being a real, publicly reachable
+# deployment, since the code just needs to be read and typed, not clicked.
+# The existing password_reset_tokens table is reused as-is: the "token"
+# column stores a 6-digit numeric string instead of a long URL-safe token,
+# and "used"/"expires_at" work exactly as before.
+#
+# A 6-digit code alone has only 1,000,000 possibilities, far weaker than a
+# long random token if it could be guessed against ANY account in the
+# table. To keep this safe, every lookup below requires the CODE AND THE
+# EMAIL together, not the code alone -- this ties a guess attempt to one
+# specific account rather than the whole user base. A production system
+# would additionally rate-limit /reset-password attempts per email (not
+# implemented here, since there is no existing rate-limiting mechanism
+# elsewhere in this project to extend) -- this is a known, documented
+# limitation of the TAC approach, not a hidden gap.
 
-def create_reset_token(email: str) -> str | None:
+def create_reset_tac(email: str) -> str | None:
     """
-    Generates a secure single-use password reset token for the given email.
-    Returns the token string if the email is registered, or None if not found.
+    Generates a 6-digit TAC (numeric code), valid for 1 hour and single-use,
+    for the given email. Returns the code if the email is registered, or
+    None if not found.
 
-    Any previous unused tokens for this email are invalidated first, so only
-    the most recently requested link is ever valid — prevents confusion if the
-    user clicks an old link after requesting a fresh one.
+    Any previous unused codes for this email are invalidated first, so only
+    the most recently requested code is ever valid.
+
+    NOTE: the token column has a UNIQUE constraint left over from the old
+    43-character random token (collision chance effectively zero there).
+    A 6-digit code only has 1,000,000 possible values, and old used/expired
+    codes are never deleted from this table, so a freshly generated code
+    can realistically collide with a historical one over time. Retries
+    with a new code (up to a small fixed number of attempts) on that
+    specific failure, rather than changing the schema (which would need a
+    migration and touch the ERD) or leaving requests to silently fail once
+    the table has accumulated enough history.
     """
     import secrets
+    import sqlite3
     from datetime import datetime, timedelta, timezone
 
     init_db()
     conn = get_connection()
     c    = conn.cursor()
     try:
-        # Verify the email exists
         c.execute("SELECT email FROM users WHERE email = ?", (email,))
         row = c.fetchone()
         if not row:
             return None
 
-        # Invalidate any previous unused tokens for this email
         c.execute(
             "UPDATE password_reset_tokens SET used = 1 WHERE email = ? AND used = 0",
             (email,)
         )
 
-        token      = secrets.token_urlsafe(32)   # 43-character URL-safe string
         expires_at = (
             datetime.now(timezone.utc) + timedelta(hours=1)
         ).strftime("%Y-%m-%dT%H:%M:%SZ")
         created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-        c.execute(
-            "INSERT INTO password_reset_tokens (email, token, expires_at, used, created_at)"
-            " VALUES (?, ?, ?, 0, ?)",
-            (email, token, expires_at, created_at)
-        )
+        tac = None
+        for _ in range(5):  # a handful of retries comfortably covers any realistic collision
+            candidate = f"{secrets.randbelow(1_000_000):06d}"
+            try:
+                c.execute(
+                    "INSERT INTO password_reset_tokens (email, token, expires_at, used, created_at)"
+                    " VALUES (?, ?, ?, 0, ?)",
+                    (email, candidate, expires_at, created_at)
+                )
+                tac = candidate
+                break
+            except sqlite3.IntegrityError:
+                continue  # this exact code already exists somewhere in the table -- try another
+
+        if tac is None:
+            print(f"[ERROR] create_reset_tac: exhausted retries generating a unique TAC for {email}")
+            return None
+
         conn.commit()
-        print(f"[DB] Password reset token created for {email} (expires {expires_at})")
-        return token
+        print(f"[DB] Password reset TAC created for {email} (expires {expires_at})")
+        return tac
     except Exception as e:
         conn.rollback()
-        print(f"[ERROR] create_reset_token: {type(e).__name__}: {e}")
+        print(f"[ERROR] create_reset_tac: {type(e).__name__}: {e}")
         return None
     finally:
         conn.close()
 
 
-def get_reset_token(token: str) -> dict | None:
+def validate_reset_tac(email: str, tac: str) -> bool:
     """
-    Looks up a password reset token.
-    Returns the token row dict if the token exists, has not been used, and has
-    not expired.  Returns None for any invalid/expired/used token.
+    Checks whether the given (email, TAC) pair is currently valid -- exists,
+    matches the SAME email it was issued to, is unused, and not expired.
+    Does NOT consume the code; used by the frontend to verify the code
+    before revealing the new-password fields, without spending the code's
+    one allowed use on a mere check.
     """
     from datetime import datetime, timezone
 
@@ -1029,62 +1060,57 @@ def get_reset_token(token: str) -> dict | None:
     c    = conn.cursor()
     try:
         c.execute(
-            "SELECT email, expires_at, used FROM password_reset_tokens WHERE token = ?",
-            (token,)
+            "SELECT expires_at, used FROM password_reset_tokens "
+            "WHERE email = ? AND token = ?",
+            (email, tac)
         )
         row = c.fetchone()
         if not row:
-            return None
+            return False
 
-        email, expires_at, used = row
+        expires_at, used = row
         if used:
-            return None
+            return False
 
-        # Check expiry
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if now > expires_at:
-            return None
+            return False
 
-        return {"email": email, "expires_at": expires_at}
+        return True
     except Exception as e:
-        print(f"[ERROR] get_reset_token: {type(e).__name__}: {e}")
-        return None
+        print(f"[ERROR] validate_reset_tac: {type(e).__name__}: {e}")
+        return False
     finally:
         conn.close()
 
 
-def use_reset_token(token: str, new_password_hash: str) -> bool:
+def use_reset_tac(email: str, tac: str, new_password_hash: str) -> bool:
     """
-    Atomically validates the token and updates the user's password.
-    Marks the token as used so it cannot be replayed.
-    Returns True on success, False if the token is invalid/expired/used.
+    Atomically validates the (email, TAC) pair and updates the user's
+    password. Marks the code as used so it cannot be replayed.
+    Returns True on success, False if the pair is invalid/expired/used.
     """
     init_db()
     conn = get_connection()
     c    = conn.cursor()
     try:
-        token_data = get_reset_token(token)
-        if not token_data:
+        if not validate_reset_tac(email, tac):
             return False
 
-        email = token_data["email"]
-
-        # Update password
         c.execute(
             "UPDATE users SET password = ? WHERE email = ?",
             (new_password_hash, email)
         )
-        # Mark token as used
         c.execute(
-            "UPDATE password_reset_tokens SET used = 1 WHERE token = ?",
-            (token,)
+            "UPDATE password_reset_tokens SET used = 1 WHERE email = ? AND token = ?",
+            (email, tac)
         )
         conn.commit()
         print(f"[DB] Password reset completed for {email}")
         return True
     except Exception as e:
         conn.rollback()
-        print(f"[ERROR] use_reset_token: {type(e).__name__}: {e}")
+        print(f"[ERROR] use_reset_tac: {type(e).__name__}: {e}")
         return False
     finally:
         conn.close()

@@ -11,7 +11,9 @@ from routes import admin   # admin dashboard
 from routes import resume  # resume parsing endpoint
 from routes import export  # roadmap PDF export
 from routes import compare # compare 2 roles
-from routes import notify  # NEW — milestone email notifications
+from routes import notify  # milestone email notifications
+from routes import courses  # live Coursera link lookup
+
 
 app = FastAPI(
     title="CareerPath AI API",
@@ -35,7 +37,9 @@ app.include_router(admin.router,   prefix="/api/admin",   tags=["Admin"])
 app.include_router(resume.router,  prefix="/api/resume",  tags=["Resume"])
 app.include_router(export.router,  prefix="/api/export",  tags=["Export"])
 app.include_router(compare.router, prefix="/api/compare", tags=["Compare"])
-app.include_router(notify.router,  prefix="/api/notify",  tags=["Notify"])  # NEW
+app.include_router(notify.router,  prefix="/api/notify",  tags=["Notify"])  
+app.include_router(courses.router, prefix="/api/courses", tags=["Courses"])
+
 
 @app.get("/")
 def root():

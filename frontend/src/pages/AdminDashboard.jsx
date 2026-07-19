@@ -33,15 +33,21 @@ export default function AdminDashboard() {
   const [refreshMsg, setRefreshMsg] = useState("");
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
+  // Pulled out into its own function so deleteUser() (see below) can call
+  // it too, keeping the stat cards (Users, Roadmaps, DB Size, etc.) fresh
+  // after later actions rather than frozen at page-load values.
+  function loadStats() {
+    return axios.get(`${API}/admin/stats?admin_id=${user.user_id}`)
+      .then(res => setStats(res.data));
+  }
+
   useEffect(() => {
     if (user.role !== "admin") { navigate("/"); return; }
     Promise.all([
-      axios.get(`${API}/admin/stats?admin_id=${user.user_id}`),
+      loadStats(),
       axios.get(`${API}/admin/users?admin_id=${user.user_id}`)
-    ]).then(([s, u]) => {
-      setStats(s.data);
-      setUsers(u.data.users || []);
-    }).catch(err => {
+        .then(res => setUsers(res.data.users || []))
+    ]).catch(err => {
       console.error(err);
       setError("Failed to load admin data. Check backend is running.");
     }).finally(() => setLoading(false));
@@ -53,6 +59,10 @@ export default function AdminDashboard() {
     try {
       await axios.delete(`${API}/admin/users/${uid}?admin_id=${user.user_id}`);
       setUsers(prev => prev.filter(u => u.user_id !== uid));
+      // Re-fetches fresh stats from the backend (rather than guessing a
+      // local decrement) since a deletion can affect derived numbers like
+      // orphaned_roadmaps that a simple -1 wouldn't capture correctly.
+      loadStats().catch(err => console.error("Failed to refresh stats after delete:", err));
     } catch { alert("Failed to delete user."); }
     setDeleting(null);
   }

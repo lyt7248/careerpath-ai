@@ -33,11 +33,10 @@ function readUser() {
 export default function Sidebar() {
   const location = useLocation();
   const navigate  = useNavigate();
-  // FIX: previously read localStorage once at render time with no way to
-  // know it changed later, so editing name/email on Profile.jsx left the
-  // Sidebar showing stale values until a full page reload. Now listens for
-  // the "user-updated" event Profile.jsx dispatches after a successful
-  // save, plus the native "storage" event for cross-tab consistency.
+  // Listens for the "user-updated" event Profile.jsx dispatches after a
+  // successful save, plus the native "storage" event for cross-tab
+  // consistency, so editing name/email on Profile.jsx doesn't leave the
+  // Sidebar showing stale values.
   const [user, setUser] = useState(readUser);
   useEffect(() => {
     const refresh = () => setUser(readUser());

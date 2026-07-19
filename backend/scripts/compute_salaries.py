@@ -88,7 +88,6 @@ def compute_demand_trend(job_count: int) -> str:
     else:
         return "declining"
 
-# In process():
 for role, data in results.items():
     trend = compute_demand_trend(data["job_count"])
     results[role]["demand_trend"] = trend

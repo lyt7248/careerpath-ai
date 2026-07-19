@@ -3,12 +3,10 @@
 // Renders as inline SVG so it scales crisply at any size and needs no
 // external file or build-time asset import.
 //
-// FIX: The linearGradient previously used a hardcoded id="cpSparkGrad".
-// On the login page two <Logo /> instances live in the DOM at once
-// (left panel + mobile brand header) — the duplicate ID caused the
-// gradient url() reference to break on the second instance, making the
-// "C" arc stroke invisible (only the sparkle + remained visible).
-// useId() gives every instance its own stable, unique gradient ID.
+// useId() gives every instance its own stable, unique gradient ID, since
+// two <Logo /> instances can live in the DOM at once (e.g. the login
+// page's left panel + mobile brand header) and a shared id="..." would
+// break the gradient url() reference on the second instance.
 
 import { useId } from "react";
 

@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
-/* ── Remove the global reset that wipes all padding/margin ──
-   Tailwind v4's preflight already handles box-sizing.
-   The * { padding:0; margin:0 } block was overriding inline
-   styles on layout wrappers and card components.              */
+/* No global `* { padding:0; margin:0 }` reset here — Tailwind v4's
+   preflight already handles box-sizing, and a blanket reset would
+   override inline styles on layout wrappers and card components. */
 
 body {
   font-family: "Inter", "Helvetica Neue", Arial, sans-serif;

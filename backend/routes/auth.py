@@ -6,11 +6,11 @@ sys.path.insert(0, ROOT)
 
 from typing import Optional
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from utils.database import (
     register_user, login_user, get_all_users, update_user,
-    # Forgot-password token helpers
-    create_reset_token, get_reset_token, use_reset_token,
+    # Forgot-password TAC helpers
+    create_reset_tac, validate_reset_tac, use_reset_tac,
 )
 
 router = APIRouter()
@@ -40,9 +40,21 @@ class ForgotPasswordRequest(BaseModel):
     email: str
 
 
+# Carries the user's email plus a 6-digit TAC (read from the reset email
+# and typed in manually), rather than a token embedded in a link — see
+# database.py's create_reset_tac for why email+code together are required.
 class ResetPasswordRequest(BaseModel):
-    token:        str
+    email:        str
+    tac:          str = Field(..., min_length=6, max_length=6)
     new_password: str
+
+
+# The TAC flow has no link to embed a token in — the user navigates to
+# this page directly and types both fields in by hand — so this takes
+# email+tac as an explicit request body.
+class ValidateTacRequest(BaseModel):
+    email: str
+    tac:   str = Field(..., min_length=6, max_length=6)
 
 
 @router.post("/register")
@@ -50,10 +62,7 @@ def register(req: RegisterRequest):
     if req.role not in ("user",):
         raise HTTPException(status_code=403,
                             detail="Cannot register with this role")
-    # FIX: this was the THIRD password path with no length check at all —
-    # neither /auth/update (fixed earlier) nor account creation itself
-    # enforced anything. A brand-new account could be created with a
-    # 1-character password. Same 8-character minimum as reset-password.
+    # Same 8-character minimum enforced at reset-password and update.
     if len(req.password) < 8:
         raise HTTPException(status_code=400,
                             detail="Password must be at least 8 characters long.")
@@ -104,7 +113,10 @@ def update_profile_route(req: UpdateProfileRequest):
 @router.post("/forgot-password")
 def forgot_password(req: ForgotPasswordRequest):
     """
-    Generates a 1-hour single-use reset token and emails a reset link.
+    Generates a 1-hour single-use 6-digit TAC and emails it to the user.
+
+    A TAC read from the email and typed in manually works regardless of
+    whether the app is publicly deployed, unlike a clickable reset link.
 
     Always returns HTTP 200 with the same message regardless of whether the
     email is registered — this prevents email enumeration (an attacker should
@@ -114,18 +126,18 @@ def forgot_password(req: ForgotPasswordRequest):
     The actual sending is best-effort: if SMTP is not configured or the send
     fails, the endpoint still returns 200 but logs the issue server-side.
     """
-    token = create_reset_token(req.email)
-    if token:
+    tac = create_reset_tac(req.email)
+    if tac:
         # Import here to avoid circular import at module load time
-        from utils.email_service import send_password_reset_email
-        sent = send_password_reset_email(req.email, token)
+        from utils.email_service import send_password_reset_tac_email
+        sent = send_password_reset_tac_email(req.email, tac)
         if not sent:
-            print(f"[AUTH] Reset token created for {req.email} "
+            print(f"[AUTH] Reset TAC created for {req.email} "
                   f"but email delivery failed (SMTP not configured or send error). "
-                  f"Token: {token}")
+                  f"TAC: {tac}")
     return {
         "message": (
-            "If that email address is registered, a password reset link "
+            "If that email address is registered, a password reset code "
             "has been sent. Please check your inbox (and spam folder)."
         )
     }
@@ -134,10 +146,11 @@ def forgot_password(req: ForgotPasswordRequest):
 @router.post("/reset-password")
 def reset_password(req: ResetPasswordRequest):
     """
-    Validates the reset token and sets a new password.
+    Validates the (email, TAC) pair and sets a new password.
 
-    The token must exist, be unused, and not be expired (1-hour window).
-    On success the token is permanently invalidated so it cannot be replayed.
+    The pair must exist together, be unused, and not be expired (1-hour
+    window). On success the TAC is permanently invalidated so it cannot be
+    replayed.
     """
     if len(req.new_password) < 8:
         raise HTTPException(
@@ -146,34 +159,35 @@ def reset_password(req: ResetPasswordRequest):
         )
 
     new_hash = hashlib.sha256(req.new_password.encode()).hexdigest()
-    success  = use_reset_token(req.token, new_hash)
+    success  = use_reset_tac(req.email, req.tac, new_hash)
 
     if not success:
         raise HTTPException(
             status_code=400,
-            detail="This reset link is invalid or has expired. "
+            detail="This code is invalid or has expired. "
                    "Please request a new one."
         )
 
     return {"message": "Password reset successfully. You can now sign in with your new password."}
 
 
-@router.get("/reset-password/validate")
-def validate_reset_token(token: str):
+@router.post("/reset-password/validate")
+def validate_reset_tac_route(req: ValidateTacRequest):
     """
-    Lightweight check used by the ResetPassword frontend page on load:
-    returns 200 {valid: true} if the token is still usable, or 400 if not.
-    Lets the page show an error immediately instead of only after the user
-    fills in and submits the form.
+    Lightweight check the ResetPassword frontend page calls after the user
+    types in their email + code, before revealing the new-password fields —
+    lets the page confirm the code is valid without spending its one
+    allowed use (validate_reset_tac doesn't consume the code; only
+    /reset-password itself does, via use_reset_tac).
     """
-    data = get_reset_token(token)
-    if not data:
+    valid = validate_reset_tac(req.email, req.tac)
+    if not valid:
         raise HTTPException(
             status_code=400,
-            detail="This reset link is invalid or has expired. "
+            detail="This code is invalid or has expired. "
                    "Please request a new one."
         )
-    return {"valid": True, "email": data["email"]}
+    return {"valid": True, "email": req.email}
 
 
 @router.post("/admin/create")
